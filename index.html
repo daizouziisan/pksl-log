@@ -128,6 +128,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .btn:hover { background: #dceaff; }
     .btn-primary {
@@ -335,6 +336,12 @@
       margin-top: 0.85rem;
     }
     .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .api-key-actions {
+      display: inline-flex;
+      gap: 0.4rem;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
     .note { font-size: 0.76rem; color: var(--muted); font-weight: 400; }
     canvas#rhythmChart {
       width: 100%;
@@ -389,9 +396,11 @@
             <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:190px;" autocomplete="off"
               onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
           </label>
-          <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
-          <button class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
-          <button class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
+          <div class="api-key-actions">
+            <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
+            <button class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
+            <button class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
+          </div>
           <label style="font-size:0.8rem; font-weight:700;">モデル:
             <select id="modelSelect">
               <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
@@ -408,7 +417,7 @@
         </div>
 
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-          <div>ここにスクリーンショットを複数枚ドロップ、またはタップして選択</div>
+          <div>ここにスクリーンショットを複数枚ドロップ、<br />またはタップして選択</div>
           <div class="note" style="margin-top:0.25rem;">JPG / PNG / WebP 対応・重複ファイルは自動スキップします</div>
           <input type="file" id="fileInput" accept="image/*" multiple hidden />
         </div>
