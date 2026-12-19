@@ -1,1640 +1,1202 @@
-```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon Sleep 睡眠管理＆MSTスケジュール統合ツール</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>睡眠管理</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #dff6fd;
+      --card: #f0fbff;
+      --primary: #007acc;
+      --accent: #66ccff;
+      --text: #111;
+      --muted: #555;
+      --border: #b8e4f5;
+      --utouto: #f59e0b;
+      --suyasuya: #3b82f6;
+      --gussuri: #1e3a8a;
+      --tokucho: #64748b;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-      background: linear-gradient(180deg, #dff6fd 0%, #e9f9ff 35%, #f0fbff 100%);
-      color: #0f172a;
-      min-height: 100vh;
+      margin: 0;
+      font-family: 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 3rem;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #e9f9ff; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #007acc; }
-
-    .tab-active {
-      background-color: #007acc;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 122, 204, 0.25);
+    header {
+      background: linear-gradient(135deg, #007acc, #33b5e5);
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .drop-active {
-      border-color: #007acc !important;
-      background-color: #dff6fd !important;
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 1rem auto;
+      max-width: 960px;
+      padding: 0 0.5rem;
     }
-    input[type="range"] { accent-color: #007acc; }
-    input[type="range"].range-utouto { accent-color: #f59e0b; }
-    input[type="range"].range-suyasuya { accent-color: #0ea5e9; }
-    input[type="range"].range-gussuri { accent-color: #7c3aed; }
+    .tab-btn {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 0.75rem;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    .card h2, .card h3 {
+      margin: 0 0 0.75rem;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+    .btn {
+      background: var(--accent);
+      color: #003355;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(0.95); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.75rem; }
+    input, select {
+      padding: 0.3rem 0.45rem;
+      border: 1px solid #9ccae0;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+    .dropzone {
+      border: 2px dashed var(--primary);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+      background: #e9f8ff;
+      cursor: pointer;
+    }
+    .dropzone.dragover { background: #cceeff; }
+    .progress-wrap {
+      width: 100%;
+      background: #d8eef8;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s;
+    }
+    .scan-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-top: 0.6rem;
+    }
+    .scan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 0.5rem;
+      align-items: end;
+    }
+    .scan-grid label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.75rem;
+      color: var(--muted);
+      gap: 0.2rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .bg-utouto { background: var(--utouto); }
+    .bg-suyasuya { background: var(--suyasuya); }
+    .bg-gussuri { background: var(--gussuri); }
+    .bg-tokucho { background: var(--tokucho); }
+    .bg-ok { background: var(--ok); }
+    .bg-danger { background: var(--danger); }
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.4rem;
+      text-align: center;
+    }
+    th { background: #e3f4fc; color: #004c80; }
+    tr.border-row td { background: #fff9db; font-weight: 700; }
+    .scroll-x { overflow-x: auto; }
+    /* 週間スケジュール */
+    .header-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .header-form label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .day-block {
+      margin: 0.75rem auto;
+      background: #fff;
+      padding: 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      max-width: 480px;
+      text-align: center;
+    }
+    .day-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--primary);
+    }
+    .table-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.25fr 1fr 0.7fr 0.9fr 0.8fr;
+      align-items: center;
+      text-align: center;
+      font-size: 0.8rem;
+      margin-bottom: 0.25rem;
+      gap: 0.2rem;
+    }
+    .stars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      font-weight: 700;
+    }
+    .star-group { display: inline-flex; align-items: center; gap: 2px; }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 110px;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.45rem 0;
+      font-size: 0.85rem;
+    }
+    .sim-result {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+      margin-top: 0.75rem;
+    }
+    .row-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .note { font-size: 0.78rem; color: var(--muted); }
+    canvas#mstChart {
+      max-width: 100%;
+      margin: 0.75rem auto;
+      display: block;
+      background: #e9faff;
+      border-radius: 8px;
+    }
   </style>
 </head>
-<body class="antialiased pb-16">
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-sky-100">
-      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">確認</h3>
-      <p id="confirm-message" class="text-sm text-slate-600 mb-6"></p>
-      <div class="flex justify-end gap-3">
-        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">キャンセル</button>
-        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-500 hover:bg-rose-600 transition shadow-sm">実行する</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="bg-[#f0fbff]/90 backdrop-blur-md border-b border-sky-200/80 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#007acc] flex items-center justify-center shadow-lg shadow-sky-200 text-white text-xl font-extrabold">
-          Zzz
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-[#007acc] tracking-tight leading-tight">
-            Pokémon Sleep 睡眠管理＆MSTスケジュール
-          </h1>
-          <p class="text-xs text-slate-600 font-medium">
-            スクショ自動入力・過去29件比較・週間MST評価 統合ツール
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 self-start sm:self-auto">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sky-200 text-[#007acc] text-xs font-bold shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-[#007acc]"></span>
-          過去データ: <span id="header-count">0</span> / 29件
-        </span>
-      </div>
-    </div>
+<body>
+  <header>
+    <h1>睡眠記録・タイプ判定・週間MST管理</h1>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="scan">スクショ・29件管理</button>
+    <button class="tab-btn" data-tab="rank">上位10位ランキング</button>
+    <button class="tab-btn" data-tab="sim">スコア＆判定シミュレーター</button>
+    <button class="tab-btn" data-tab="week">週間MST・スケジュール</button>
+  </nav>
 
-    <!-- Navigation Tabs -->
-    <nav class="flex flex-wrap gap-2 bg-[#f0fbff] p-1.5 rounded-2xl shadow-sm border border-sky-200" role="tablist">
-      <button onclick="switchTab('register')" id="tab-register" class="tab-active flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
-        <span>📷</span> スクショ・29件管理
-      </button>
-      <button onclick="switchTab('weekly')" id="tab-weekly" class="flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-[#dff6fd] transition flex items-center justify-center gap-1.5">
-        <span>📅</span> 週間MST・スケジュール
-      </button>
-      <button onclick="switchTab('ranking')" id="tab-ranking" class="flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-[#dff6fd] transition flex items-center justify-center gap-1.5">
-        <span>🏆</span> 上位10位ランキング
-      </button>
-      <button onclick="switchTab('simulator')" id="tab-simulator" class="flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-[#dff6fd] transition flex items-center justify-center gap-1.5">
-        <span>🎯</span> 目標スコア判定
-      </button>
-    </nav>
-
-    <!-- ========================================== -->
-    <!-- TAB 1: スクショ自動読み取り & 過去29件管理  -->
-    <!-- ========================================== -->
-    <section id="panel-register" class="space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Left: OCR Upload -->
-        <div class="lg:col-span-5 bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-base font-extrabold text-[#007acc] flex items-center gap-2">
-                <span class="w-7 h-7 rounded-xl bg-white text-[#007acc] border border-sky-200 flex items-center justify-center text-sm font-extrabold">1</span>
-                スクショ自動読み取り
-              </h2>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-[#007acc] border border-sky-200">Gemini API</span>
-            </div>
-            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-              睡眠リサーチ詳細画面のスクショを読み取り、日付・曜日・就寝／起床時刻・睡眠時間・各タイプ割合を自動で抽出します。
-            </p>
-
-            <label id="dropzone" for="image-input" class="relative flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-sky-300 rounded-2xl bg-white/70 hover:bg-white transition cursor-pointer overflow-hidden p-4 text-center">
-              <input id="image-input" type="file" accept="image/*" class="sr-only" />
-              <div id="dropzone-content" class="space-y-2">
-                <div class="w-12 h-12 rounded-2xl bg-[#dff6fd] border border-sky-200 mx-auto flex items-center justify-center text-2xl">📱</div>
-                <p class="text-sm font-bold text-slate-700">タップまたはドロップして画像を選択</p>
-                <p class="text-xs text-slate-400">PNG / JPG / WebP 対応</p>
-              </div>
-              <img id="image-preview" class="hidden max-h-full max-w-full object-contain rounded-xl" alt="プレビュー" />
-              <div id="ocr-loading" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
-                <div class="w-9 h-9 border-4 border-sky-200 border-t-[#007acc] rounded-full animate-spin"></div>
-                <p class="text-xs font-bold text-[#007acc]">スクショを解析しています...</p>
-              </div>
-            </label>
-          </div>
-
-          <div class="mt-4 pt-4 border-t border-sky-200/70 space-y-2.5">
-            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none bg-white/70 px-3 py-2 rounded-xl border border-sky-100">
-              <input type="checkbox" id="auto-sync-weekly" checked class="w-4 h-4 rounded accent-[#007acc]" />
-              <span>読み取り時に「週間スケジュール」にも自動反映する</span>
-            </label>
-            <button type="button" onclick="loadSampleScreenshotData()" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center justify-center gap-2">
-              <span>✨</span> サンプル画像データを読み込む (2026/12/19 土曜)
-            </button>
-            <p class="text-[11px] text-slate-500 text-center">
-              10:58〜16:31 / 5時間33分 / 65点 / うとうと0%・すやすや1%・ぐっすり99%
-            </p>
-          </div>
+  <div class="container">
+    <!-- 1. スクショ・29件管理 -->
+    <section id="tab-scan" class="panel active">
+      <div class="card">
+        <h2>複数枚スクショ同時スキャン（Gemini API）</h2>
+        <div class="row-actions" style="margin-bottom:0.6rem;">
+          <label style="font-size:0.8rem;">Gemini APIキー:
+            <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:210px;" />
+          </label>
+          <button class="btn btn-sm" onclick="saveApiKey()">キー保存</button>
+          <label style="font-size:0.8rem;">モデル:
+            <select id="modelSelect">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </label>
         </div>
 
-        <!-- Right: Form -->
-        <div class="lg:col-span-7 bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-extrabold text-[#007acc] flex items-center gap-2">
-              <span class="w-7 h-7 rounded-xl bg-white text-[#007acc] border border-sky-200 flex items-center justify-center text-sm font-extrabold">2</span>
-              <span id="form-mode-title">睡眠データの登録</span>
-            </h2>
-            <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-slate-600 bg-white border border-sky-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">
-              編集をキャンセル
-            </button>
-          </div>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div>ここにスクリーンショットを複数枚ドロップ、またはクリックして選択</div>
+          <div class="note">JPG / PNG / WebP 対応・自動で適正サイズへリサイズして解析します</div>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        </div>
 
-          <form id="sleep-form" onsubmit="handleSaveRecord(event)" class="space-y-4">
-            <input type="hidden" id="edit-id" value="" />
+        <div id="scanProgressWrap" style="display:none; margin-top:0.6rem;">
+          <div id="scanStatus" class="note">準備中...</div>
+          <div class="progress-wrap"><div id="scanProgressBar" class="progress-bar"></div></div>
+        </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">日付</label>
-                <input type="date" id="input-date" required class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white focus:border-[#007acc] outline-none text-sm font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">就寝時刻</label>
-                <input type="time" id="input-bedtime" value="10:58" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white focus:border-[#007acc] outline-none text-sm font-medium" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">起床時刻</label>
-                <input type="time" id="input-waketime" value="16:31" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white focus:border-[#007acc] outline-none text-sm font-medium" />
-              </div>
-            </div>
+        <div id="scanQueueActions" style="display:none; margin-top:0.6rem;" class="row-actions">
+          <button class="btn btn-ok" onclick="commitAllScanned()">すべて29件リストへ登録＆週間反映</button>
+          <button class="btn btn-danger btn-sm" onclick="clearScanQueue()">候補をクリア</button>
+        </div>
+        <div id="scanResults"></div>
+      </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3 rounded-2xl bg-white border border-sky-200">
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="text-xs font-bold text-[#007acc]">合計睡眠時間</label>
-                  <span class="text-[11px] font-extrabold text-[#007acc] bg-[#dff6fd] px-2 py-0.5 rounded-lg">
-                    合計: <span id="display-total-min">333</span> 分
-                  </span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <input type="number" id="input-hours" min="0" max="24" value="5" required oninput="syncTotalMinutesFromHM()" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-sm font-bold text-center outline-none" />
-                    <span class="text-xs font-bold text-slate-600 shrink-0">時間</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input type="number" id="input-minutes" min="0" max="59" value="33" required oninput="syncTotalMinutesFromHM()" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-sm font-bold text-center outline-none" />
-                    <span class="text-xs font-bold text-slate-600 shrink-0">分</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-2xl bg-white border border-sky-200 flex flex-col justify-between">
-                <label class="block text-xs font-bold text-slate-600 mb-1">実際の結果（参考表示用）</label>
-                <select id="input-actual-type" class="w-full px-3 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] focus:border-[#007acc] outline-none text-sm font-bold text-slate-700">
-                  <option value="とくちょうなし">とくちょうなし</option>
-                  <option value="うとうと">うとうと</option>
-                  <option value="すやすや">すやすや</option>
-                  <option value="ぐっすり">ぐっすり</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Percentages -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-slate-600">画面表示の割合 (%) から初期分数を自動計算</label>
-                <button type="button" onclick="applyPercentToMinutes()" class="text-[11px] font-bold text-[#007acc] bg-white hover:bg-[#dff6fd] border border-sky-200 px-2.5 py-1 rounded-lg transition">
-                  % → 分 に反映
-                </button>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 text-center">
-                  <span class="block text-[11px] font-bold text-amber-700 mb-1">うとうと %</span>
-                  <input type="number" id="input-pct-utouto" min="0" max="100" value="0" class="w-full px-2 py-1 rounded-lg border border-amber-200 bg-white text-sm font-bold text-center text-amber-900" />
-                </div>
-                <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-center">
-                  <span class="block text-[11px] font-bold text-sky-700 mb-1">すやすや %</span>
-                  <input type="number" id="input-pct-suyasuya" min="0" max="100" value="1" class="w-full px-2 py-1 rounded-lg border border-sky-200 bg-white text-sm font-bold text-center text-sky-900" />
-                </div>
-                <div class="bg-violet-50 border border-violet-200 rounded-xl p-2 text-center">
-                  <span class="block text-[11px] font-bold text-violet-700 mb-1">ぐっすり %</span>
-                  <input type="number" id="input-pct-gussuri" min="0" max="100" value="99" class="w-full px-2 py-1 rounded-lg border border-violet-200 bg-white text-sm font-bold text-center text-violet-900" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Actual Minutes -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-slate-800">判定に使う実分数（微調整可能）</label>
-                <span id="min-sum-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  合計一致 (333分)
-                </span>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="border border-amber-200 rounded-xl p-2 bg-white">
-                  <div class="flex justify-between items-center mb-1">
-                    <span class="text-[11px] font-bold text-amber-600">うとうと</span>
-                    <span id="live-ratio-utouto" class="text-[11px] font-bold text-slate-500">0.00%</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <input type="number" id="input-min-utouto" min="0" value="0" required oninput="updateLiveRatios()" class="w-full px-1.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-center outline-none" />
-                    <span class="text-[11px] text-slate-500">分</span>
-                  </div>
-                </div>
-                <div class="border border-sky-200 rounded-xl p-2 bg-white">
-                  <div class="flex justify-between items-center mb-1">
-                    <span class="text-[11px] font-bold text-sky-600">すやすや</span>
-                    <span id="live-ratio-suyasuya" class="text-[11px] font-bold text-slate-500">0.90%</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <input type="number" id="input-min-suyasuya" min="0" value="3" required oninput="updateLiveRatios()" class="w-full px-1.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-center outline-none" />
-                    <span class="text-[11px] text-slate-500">分</span>
-                  </div>
-                </div>
-                <div class="border border-violet-200 rounded-xl p-2 bg-white">
-                  <div class="flex justify-between items-center mb-1">
-                    <span class="text-[11px] font-bold text-violet-600">ぐっすり</span>
-                    <span id="live-ratio-gussuri" class="text-[11px] font-bold text-slate-500">99.10%</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <input type="number" id="input-min-gussuri" min="0" value="330" required oninput="updateLiveRatios()" class="w-full px-1.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-center outline-none" />
-                    <span class="text-[11px] text-slate-500">分</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <button type="submit" id="submit-btn" class="py-3 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#007acc] hover:opacity-95 text-white font-extrabold text-sm shadow-md shadow-sky-200 transition">
-                過去29件データに保存する
-              </button>
-              <button type="button" onclick="applyFormToWeeklySchedule(true)" class="py-3 rounded-xl bg-white hover:bg-[#dff6fd] text-[#007acc] border border-sky-300 font-extrabold text-sm transition">
-                週間スケジュールにも反映する
-              </button>
-            </div>
-          </form>
+      <div class="card">
+        <h2>手動登録フォーム</h2>
+        <div class="scan-grid">
+          <label>日付<input type="date" id="m_date" /></label>
+          <label>就寝時刻<input type="time" id="m_start" /></label>
+          <label>起床時刻<input type="time" id="m_end" /></label>
+          <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="333" /></label>
+          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" value="0" /></label>
+          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" value="0" /></label>
+          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" value="0" /></label>
+          <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" value="0" /></label>
+          <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" value="0" /></label>
+          <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" value="0" /></label>
+          <label>結果タイプ
+            <select id="m_result">
+              <option value="とくちょうなし">とくちょうなし</option>
+              <option value="うとうと">うとうと</option>
+              <option value="すやすや">すやすや</option>
+              <option value="ぐっすり">ぐっすり</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-actions" style="margin-top:0.65rem;">
+          <button class="btn" onclick="calcManualMinutes()">％から分数を自動計算</button>
+          <button class="btn btn-primary" onclick="addManualRecord()">29件リストへ登録＆週間反映</button>
         </div>
       </div>
 
-      <!-- Saved Records Table -->
-      <div class="bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-extrabold text-[#007acc]">保存済みの睡眠データ（過去29件まで）</h2>
-            <p class="text-xs text-slate-600">29件を超えると古いデータから自動で押し出されます。</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-50 text-slate-700 border border-sky-200 text-xs font-bold transition">
-              📤 JSON出力
-            </button>
-            <label class="px-3 py-2 rounded-xl bg-white hover:bg-sky-50 text-slate-700 border border-sky-200 text-xs font-bold transition cursor-pointer">
-              📥 JSON読込
-              <input type="file" accept=".json,application/json" class="sr-only" onchange="importJSON(event)" />
-            </label>
-            <button onclick="confirmClearAll()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
-              🗑 全削除
-            </button>
+      <div class="card">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
+          <h2 style="margin:0;">保存済みデータ（<span id="recordCount">0</span> / 29件）</h2>
+          <div class="row-actions">
+            <button class="btn btn-sm" onclick="exportJSON()">JSON出力</button>
+            <button class="btn btn-sm" onclick="document.getElementById('importInput').click()">JSON読込</button>
+            <input type="file" id="importInput" accept=".json" hidden onchange="importJSON(event)" />
+            <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">全削除</button>
           </div>
         </div>
-
-        <div class="overflow-x-auto -mx-2 px-2 bg-white rounded-2xl border border-sky-100">
-          <table class="w-full text-left border-collapse min-w-[740px]">
+        <div class="scroll-x">
+          <table>
             <thead>
-              <tr class="border-b border-sky-100 bg-[#dff6fd]/50 text-[11px] font-extrabold text-[#007acc]">
-                <th class="py-3 px-3">#</th>
-                <th class="py-3 px-2">日付</th>
-                <th class="py-3 px-2">時間 / 時刻</th>
-                <th class="py-3 px-2 text-amber-600">うとうと</th>
-                <th class="py-3 px-2 text-sky-600">すやすや</th>
-                <th class="py-3 px-2 text-violet-600">ぐっすり</th>
-                <th class="py-3 px-2">結果(参考)</th>
-                <th class="py-3 px-3 text-right">操作</th>
+              <tr>
+                <th>日付</th>
+                <th>就寝〜起床</th>
+                <th>合計</th>
+                <th>うとうと</th>
+                <th>すやすや</th>
+                <th>ぐっすり</th>
+                <th>結果</th>
+                <th>操作</th>
               </tr>
             </thead>
-            <tbody id="records-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tbody id="recordsTbody"></tbody>
           </table>
         </div>
-        <div id="records-empty" class="hidden py-10 text-center text-slate-400 text-sm">
-          データがありません。上のフォームから登録するか、サンプルを読み込んでください。
-        </div>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: 週間睡眠スケジュール & MST評価       -->
-    <!-- ========================================== -->
-    <section id="panel-weekly" class="hidden space-y-6">
-      <!-- Sleep Suggestion Panel -->
-      <div class="bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200 text-center">
-        <h2 class="text-lg font-extrabold text-[#007acc] mb-1">睡眠スケジュール＆提案</h2>
-        <p class="text-xs text-slate-600 mb-4">就寝予定時刻・希望睡眠時間・目標MSTから最適な時間帯を上位3件提案します。</p>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-4">
-          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold text-slate-700">
-            <span>就寝予定時刻</span>
-            <input type="time" id="plannedStart" class="px-2 py-1 rounded-lg border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-          </label>
-          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold text-slate-700">
-            <span>希望睡眠時間(分)</span>
-            <input type="number" id="desiredDuration" min="0" max="1440" step="1" placeholder="480" class="w-20 px-2 py-1 rounded-lg border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-          </label>
-          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-sky-200 text-xs font-bold text-slate-700">
-            <span>目標MST</span>
-            <input type="time" id="targetMST" class="px-2 py-1 rounded-lg border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-          </label>
-          <button type="button" onclick="suggestSleepTime()" class="px-5 py-2.5 rounded-xl bg-[#007acc] hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
-            提案する
-          </button>
-        </div>
-
-        <div id="suggestionResult" class="flex flex-col items-center gap-2"></div>
-      </div>
-
-      <!-- Days Grid (Mon - Sun) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="daysContainer"></div>
-
-      <div class="flex justify-center">
-        <button type="button" onclick="confirmClearWeekly()" class="px-6 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-sm font-bold transition shadow-sm">
-          週間スケジュールを消去
-        </button>
-      </div>
-
-      <!-- Weekly Stats & MST Chart -->
-      <div class="bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200 text-center space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-left">
-            <h3 class="text-base font-extrabold text-[#007acc]">週の統計とMSTグラフ</h3>
-            <p class="text-xs text-slate-600">3日以上の記録で睡眠時間差・MST差と星評価が表示されます。</p>
-          </div>
-          <button type="button" onclick="evaluateAll()" class="px-4 py-2 rounded-xl bg-[#66ccff] hover:bg-sky-400 text-slate-900 text-xs font-extrabold transition shadow-sm self-start sm:self-auto">
-            週の評価を更新
-          </button>
-        </div>
-
-        <div id="weeklyStats" class="text-sm font-extrabold text-slate-800"></div>
-        <div id="starRatings" class="flex flex-wrap items-center justify-center gap-6"></div>
-
-        <div class="bg-[#e9faff] rounded-2xl p-3 sm:p-4 border border-sky-100">
-          <div class="relative w-full h-[320px] sm:h-[380px]">
-            <canvas id="mstChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: 3タイプ独立・上位10位ランキング     -->
-    <!-- ========================================== -->
-    <section id="panel-ranking" class="hidden space-y-6">
-      <div class="bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200">
-        <h2 class="text-base font-extrabold text-[#007acc] mb-1">3タイプ独立・上位10位ランキング</h2>
-        <p class="text-xs text-slate-600 leading-relaxed">
-          過去最大29件の記録から、実際の分数で算出した割合（小数点第2位まで表示）で各タイプ独立してランキング化しています。<br />
-          <span class="font-bold text-slate-800">10位（ボーダーライン）以上かつ0分でない場合</span>に抽選候補になります。同率10位も候補に含まれます。
+    <!-- 2. 上位10位ランキング -->
+    <section id="tab-rank" class="panel">
+      <div class="card">
+        <h2>3タイプ独立・上位10位ランキング（実分数割合ベース）</h2>
+        <p class="note" style="margin-top:0;">
+          過去最大29件を参照し、0分は候補外とします。割合は小数点第2位まで算出し、10位と同率の値も候補に入ります。
         </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-[#f0fbff] rounded-3xl p-5 shadow-sm border border-amber-200 flex flex-col">
-          <div class="flex items-center justify-between mb-4 pb-3 border-b border-amber-200/70">
-            <h3 class="text-base font-extrabold text-amber-700 flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-amber-400"></span> うとうと
-            </h3>
-            <span id="border-badge-utouto" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-amber-800 border border-amber-200">10位ボーダー: --%</span>
-          </div>
-          <div id="ranking-utouto" class="space-y-2 flex-1"></div>
-        </div>
-
-        <div class="bg-[#f0fbff] rounded-3xl p-5 shadow-sm border border-sky-200 flex flex-col">
-          <div class="flex items-center justify-between mb-4 pb-3 border-b border-sky-200/70">
-            <h3 class="text-base font-extrabold text-sky-700 flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-sky-400"></span> すやすや
-            </h3>
-            <span id="border-badge-suyasuya" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-sky-800 border border-sky-200">10位ボーダー: --%</span>
-          </div>
-          <div id="ranking-suyasuya" class="space-y-2 flex-1"></div>
-        </div>
-
-        <div class="bg-[#f0fbff] rounded-3xl p-5 shadow-sm border border-violet-200 flex flex-col">
-          <div class="flex items-center justify-between mb-4 pb-3 border-b border-violet-200/70">
-            <h3 class="text-base font-extrabold text-violet-700 flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-violet-500"></span> ぐっすり
-            </h3>
-            <span id="border-badge-gussuri" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-violet-800 border border-violet-200">10位ボーダー: --%</span>
-          </div>
-          <div id="ranking-gussuri" class="space-y-2 flex-1"></div>
-        </div>
+        <div id="borderSummary" class="row-actions" style="margin-bottom:0.75rem;"></div>
+        <div class="rank-grid" id="rankGrid"></div>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 4: 目標スコア＆睡眠タイプ判定シミュレーター -->
-    <!-- ========================================== -->
-    <section id="panel-simulator" class="hidden space-y-6">
-      <div class="bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 class="text-base font-extrabold text-[#007acc]">目標スコア計算（510分 ＝ 100点満点）</h2>
-            <p class="text-xs text-slate-600">任意のスコアを入力すると、必要な合計睡眠時間と、各タイプを候補にするための最低分数・割合を自動計算します。</p>
-          </div>
-          <div class="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border border-sky-200 shadow-sm">
-            <label class="text-xs font-bold text-[#007acc]">目標スコア</label>
-            <input type="number" id="sim-score" min="1" max="100" value="65" oninput="updateSimulator()" class="w-20 px-3 py-1.5 rounded-xl border border-sky-300 bg-[#f0fbff] text-center text-lg font-extrabold text-[#007acc] outline-none" />
-            <span class="text-xs font-bold text-[#007acc]">点</span>
-            <div class="h-6 w-px bg-sky-200 mx-1"></div>
-            <div class="text-right">
-              <div class="text-[10px] font-bold text-slate-500">目安の合計時間</div>
-              <div class="text-sm font-extrabold text-slate-900"><span id="sim-total-min">332</span> 分 <span id="sim-total-hm" class="text-xs text-slate-500 font-medium">(5時間32分)</span></div>
-            </div>
-          </div>
+    <!-- 3. スコア＆判定シミュレーター -->
+    <section id="tab-sim" class="panel">
+      <div class="card">
+        <h2>目標スコア＆タイプ判定シミュレーター（510分＝100点）</h2>
+        <div class="scan-grid" style="margin-bottom:0.75rem;">
+          <label>目標スコア（1〜100点）
+            <input type="number" id="simScore" min="1" max="100" value="100" oninput="updateSimulator()" />
+          </label>
+          <label>必要合計時間（分）
+            <input type="number" id="simTotalMin" min="1" max="1440" value="510" oninput="onSimTotalMinChange()" />
+          </label>
         </div>
+        <div id="simThresholdBox" class="scroll-x" style="margin-bottom:0.75rem;"></div>
 
-        <div class="mb-6">
-          <input type="range" id="sim-score-range" min="1" max="100" value="65" oninput="syncScoreRange(this.value)" class="w-full h-2.5 bg-sky-200 rounded-lg appearance-none cursor-pointer" />
-          <div class="flex justify-between text-[11px] font-bold text-slate-500 mt-1 px-1">
-            <span>1点 (6分)</span>
-            <span>50点 (255分)</span>
-            <span>100点 (510分)</span>
-          </div>
+        <h3>リアルタイム判定テスト</h3>
+        <div class="slider-row">
+          <span><span class="badge bg-utouto">うとうと</span></span>
+          <input type="range" id="sl_u" min="0" max="510" value="100" oninput="onSliderInput('u')" />
+          <span id="lbl_u">100分 (19.61%)</span>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="rounded-2xl p-4 bg-amber-50 border border-amber-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="font-extrabold text-amber-800 text-sm">うとうと を候補にする</span>
-              <span class="text-[11px] font-bold bg-white text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">ボーダー <span id="req-border-utouto">0.00</span>%</span>
-            </div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-amber-700"><span id="req-min-utouto">1</span>分</span>
-              <span class="text-xs font-bold text-amber-800/80">以上 (<span id="req-pct-utouto">0.30</span>% 以上)</span>
-            </div>
-            <p id="req-note-utouto" class="text-[11px] text-amber-700/80 mt-1.5"></p>
-          </div>
-
-          <div class="rounded-2xl p-4 bg-sky-50 border border-sky-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="font-extrabold text-sky-800 text-sm">すやすや を候補にする</span>
-              <span class="text-[11px] font-bold bg-white text-sky-700 px-2 py-0.5 rounded-full border border-sky-200">ボーダー <span id="req-border-suyasuya">0.00</span>%</span>
-            </div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-sky-700"><span id="req-min-suyasuya">1</span>分</span>
-              <span class="text-xs font-bold text-sky-800/80">以上 (<span id="req-pct-suyasuya">0.30</span>% 以上)</span>
-            </div>
-            <p id="req-note-suyasuya" class="text-[11px] text-sky-700/80 mt-1.5"></p>
-          </div>
-
-          <div class="rounded-2xl p-4 bg-violet-50 border border-violet-200">
-            <div class="flex justify-between items-center mb-2">
-              <span class="font-extrabold text-violet-800 text-sm">ぐっすり を候補にする</span>
-              <span class="text-[11px] font-bold bg-white text-violet-700 px-2 py-0.5 rounded-full border border-violet-200">ボーダー <span id="req-border-gussuri">0.00</span>%</span>
-            </div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-violet-700"><span id="req-min-gussuri">1</span>分</span>
-              <span class="text-xs font-bold text-violet-800/80">以上 (<span id="req-pct-gussuri">0.30</span>% 以上)</span>
-            </div>
-            <p id="req-note-gussuri" class="text-[11px] text-violet-700/80 mt-1.5"></p>
-          </div>
+        <div class="slider-row">
+          <span><span class="badge bg-suyasuya">すやすや</span></span>
+          <input type="range" id="sl_s" min="0" max="510" value="250" oninput="onSliderInput('s')" />
+          <span id="lbl_s">250分 (49.02%)</span>
         </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200 space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-[#007acc]">配分シミュレーション（リアルタイム判定）</h3>
-            <p class="text-xs text-slate-600">スライダーを動かして、候補数と判定結果を確認できます。</p>
-          </div>
-
-          <div class="space-y-3">
-            <div class="p-3.5 rounded-2xl bg-white border border-amber-200">
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-xs font-extrabold text-amber-700">うとうと</span>
-                <span class="text-sm font-extrabold text-amber-900"><span id="alloc-val-utouto">0</span>分 (<span id="alloc-pct-utouto">0.00</span>%)</span>
-              </div>
-              <input type="range" id="alloc-range-utouto" min="0" max="332" value="0" oninput="onAllocSliderChange('utouto', this.value)" class="w-full range-utouto cursor-pointer" />
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-white border border-sky-200">
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-xs font-extrabold text-sky-700">すやすや</span>
-                <span class="text-sm font-extrabold text-sky-900"><span id="alloc-val-suyasuya">0</span>分 (<span id="alloc-pct-suyasuya">0.00</span>%)</span>
-              </div>
-              <input type="range" id="alloc-range-suyasuya" min="0" max="332" value="0" oninput="onAllocSliderChange('suyasuya', this.value)" class="w-full range-suyasuya cursor-pointer" />
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-white border border-violet-200">
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-xs font-extrabold text-violet-700">ぐっすり</span>
-                <span class="text-sm font-extrabold text-violet-900"><span id="alloc-val-gussuri">332</span>分 (<span id="alloc-pct-gussuri">100.00</span>%)</span>
-              </div>
-              <input type="range" id="alloc-range-gussuri" min="0" max="332" value="332" oninput="onAllocSliderChange('gussuri', this.value)" class="w-full range-gussuri cursor-pointer" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="applyTargetPreset('utouto')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">うとうと確定を試す</button>
-            <button onclick="applyTargetPreset('suyasuya')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">すやすや確定を試す</button>
-            <button onclick="applyTargetPreset('gussuri')" class="px-3 py-2 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 text-xs font-bold transition">ぐっすり確定を試す</button>
-          </div>
+        <div class="slider-row">
+          <span><span class="badge bg-gussuri">ぐっすり</span></span>
+          <input type="range" id="sl_g" min="0" max="510" value="160" oninput="onSliderInput('g')" />
+          <span id="lbl_g">160分 (31.37%)</span>
         </div>
-
-        <div class="lg:col-span-5 bg-[#f0fbff] rounded-3xl p-5 sm:p-6 shadow-sm border border-sky-200 flex flex-col justify-between">
-          <div>
-            <h3 class="text-base font-extrabold text-[#007acc] mb-4">判定結果</h3>
-            <div id="judgement-box" class="rounded-2xl p-6 text-center border-2 transition-all bg-white">
-              <div class="text-xs font-bold text-slate-500 mb-1">候補数: <span id="judge-count" class="text-slate-900">0</span>個</div>
-              <div id="judge-result" class="text-2xl sm:text-3xl font-extrabold my-2">とくちょうなし</div>
-              <p id="judge-desc" class="text-xs text-slate-600 leading-relaxed"></p>
-            </div>
-
-            <div class="mt-4 space-y-2" id="judge-details"></div>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sky-200/70 text-[11px] text-slate-500 leading-relaxed">
-            ※0個＝とくちょうなし／1個＝該当タイプ確定／2個＝該当タイプから均等ランダム抽選（推測）
-          </div>
-        </div>
+        <div class="note" id="simSumNote">合計: 510 / 510分</div>
+        <div id="simResult" class="sim-result"></div>
       </div>
     </section>
 
-  </main>
+    <!-- 4. 週間MST・スケジュール -->
+    <section id="tab-week" class="panel">
+      <div class="card">
+        <h2>睡眠スケジュール提案</h2>
+        <div class="header-form">
+          <label>就寝予定時刻:<input type="time" id="plannedStart" /></label>
+          <label>希望睡眠時間(分):<input type="number" id="desiredDuration" min="0" max="1440" step="1" style="width:80px;" /></label>
+          <label>目標MST:<input type="time" id="targetMST" /></label>
+          <button class="btn btn-primary" onclick="suggestSleepTime()">提案</button>
+          <div id="suggestionResult"></div>
+        </div>
+      </div>
 
-  <script>
-    // ==========================================
-    // Constants & State
-    // ==========================================
-    const STORAGE_KEY = 'pokesleep_records_v1';
-    const WEEKLY_STORAGE_KEY = 'pokesleep_weekly_v1';
-    const MAX_RECORDS = 29;
-    const apiKey = ""; // Leave empty; Canvas automatically supplies it at runtime
+      <div class="card">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
+          <h2 style="margin:0;">週間スケジュール（月〜日）</h2>
+          <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">消去</button>
+        </div>
+        <div id="daysContainer"></div>
+      </div>
 
-    const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-    const weekdayLabels = ["月", "火", "水", "木", "金", "土", "日"];
-    // Map JS Date.getDay() (0=Sun, 1=Mon, ..., 6=Sat) to weekdays index
-    const jsDayToKey = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      <div class="card" style="text-align:center;">
+        <h2>週の統計とMSTグラフ</h2>
+        <button class="btn btn-primary" onclick="evaluateAll()">週の評価</button>
+        <div id="weeklyStats" style="margin-top:0.5rem; font-weight:700;"></div>
+        <canvas id="mstChart" height="320"></canvas>
+        <div class="stars" id="starRatings"></div>
+      </div>
+    </section>
+  </div>
 
-    let records = [];
-    let currentAlloc = { utouto: 0, suyasuya: 0, gussuri: 332 };
+<script>
+const STORAGE_KEY = "sleep_records_29_v1";
+const WEEK_KEY = "sleep_week_schedule_v1";
+const API_KEY_STORAGE = "gemini_api_key_v1";
+const MAX_RECORDS = 29;
+const weekdays = ["mon","tue","wed","thu","fri","sat","sun"];
+const dayLabels = ["月","火","水","木","金","土","日"];
 
-    const SAMPLE_RECORD = {
-      date: '2026-12-19',
-      bedtime: '10:58',
-      waketime: '16:31',
-      totalMinutes: 333,
-      utoutoMin: 0,
-      suyasuyaMin: 3,
-      gussuriMin: 330,
-      actualType: 'とくちょうなし'
+let records = [];
+let scanQueue = [];
+
+// 初期化
+function init() {
+  const savedKey = localStorage.getItem(API_KEY_STORAGE);
+  if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
+
+  try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { records = []; }
+  buildWeekUI();
+  loadWeekSchedule();
+  setupTabs();
+  setupDropzone();
+  renderAll();
+  updateSimulator();
+  evaluateAll();
+}
+
+function saveApiKey() {
+  const k = document.getElementById("apiKeyInput").value.trim();
+  localStorage.setItem(API_KEY_STORAGE, k);
+  alert(k ? "APIキーを保存しました。" : "APIキーをクリアしました。");
+}
+
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "week") evaluateAll();
+    });
+  });
+}
+
+function setupDropzone() {
+  const dz = document.getElementById("dropzone");
+  const fi = document.getElementById("fileInput");
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
+  });
+  fi.addEventListener("change", e => {
+    if (e.target.files?.length) handleFiles(Array.from(e.target.files));
+    fi.value = "";
+  });
+}
+
+// 画像リサイズ（タイムアウト・容量オーバー防止）
+function resizeImageToBase64(file, maxSide = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("ファイル読み込み失敗"));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("画像デコード失敗"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const ratio = Math.min(maxSide / width, maxSide / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+      };
+      img.src = ev.target.result;
     };
+    reader.readAsDataURL(file);
+  });
+}
 
-    // ==========================================
-    // Initialization
-    // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
-      buildWeeklyUI();
-      loadRecords();
-      loadWeeklySchedule();
+// JSON安全抽出
+function extractJsonObject(text) {
+  const cleaned = text.replace(/```json|```/gi, "").trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (m) return JSON.parse(m[0]);
+  throw new Error("JSONの抽出に失敗しました");
+}
 
-      if (records.length === 0) {
-        records = [{ id: generateId(), ...SAMPLE_RECORD }];
-        saveRecords();
-      }
-      if (!document.getElementById('input-date').value) {
-        document.getElementById('input-date').value = '2026-12-19';
-      }
+// リトライ付きGemini API呼び出し
+async function callGeminiOCR(apiKey, model, base64, mimeType, retries = 2) {
+  const prompt = `あなたはPokémon Sleepの睡眠リサーチ詳細画面のスクリーンショット解析器です。
+画像から以下の項目を読み取り、必ずJSONオブジェクトのみを返してください。余計な説明やマークダウンは不要です。
+{
+  "date": "YYYY-MM-DD（不明なら空文字）",
+  "start": "HH:MM（就寝時刻 24時間表記、不明なら空文字）",
+  "end": "HH:MM（起床時刻 24時間表記、不明なら空文字）",
+  "totalMinutes": 合計睡眠分数(整数),
+  "utoutoPct": うとうとの整数パーセント,
+  "suyasuyaPct": すやすやの整数パーセント,
+  "gussuriPct": ぐっすりの整数パーセント,
+  "resultType": "うとうと" | "すやすや" | "ぐっすり" | "とくちょうなし"
+}`;
 
-      setupDropzone();
-      renderAll();
-      evaluateAll();
-      updateSimulator();
-    });
-
-    function generateId() {
-      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [{
+      parts: [
+        { text: prompt },
+        { inline_data: { mime_type: mimeType, data: base64 } }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: "application/json"
     }
+  };
 
-    // ==========================================
-    // Toast & Confirm Helpers
-    // ==========================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-[#007acc] text-white',
-        warning: 'bg-amber-500 text-white'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    let confirmCallback = null;
-    function showConfirm(title, message, onOk) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onOk;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-    document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
-    document.getElementById('confirm-ok').addEventListener('click', () => {
-      if (confirmCallback) confirmCallback();
-      closeConfirm();
-    });
-    function closeConfirm() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    // ==========================================
-    // Tab Switching
-    // ==========================================
-    function switchTab(tab) {
-      ['register', 'weekly', 'ranking', 'simulator'].forEach(t => {
-        const panel = document.getElementById(`panel-${t}`);
-        const btn = document.getElementById(`tab-${t}`);
-        if (t === tab) {
-          panel.classList.remove('hidden');
-          btn.classList.add('tab-active');
-          btn.classList.remove('text-slate-600', 'hover:bg-[#dff6fd]');
-        } else {
-          panel.classList.add('hidden');
-          btn.classList.remove('tab-active');
-          btn.classList.add('text-slate-600', 'hover:bg-[#dff6fd]');
-        }
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
-      if (tab === 'weekly') evaluateAll();
-      if (tab === 'ranking') renderRankings();
-      if (tab === 'simulator') updateSimulator();
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return extractJsonObject(text);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
     }
+  }
+  throw lastErr;
+}
 
-    // ==========================================
-    // Time & Math Helpers
-    // ==========================================
-    function timeToMin(t) {
-      if (!t) return null;
-      const [h, m] = t.split(':').map(Number);
-      return h * 60 + m;
-    }
-    function minToTime(min) {
-      min = (min + 1440) % 1440;
-      const h = Math.floor(min / 60).toString().padStart(2, '0');
-      const m = Math.floor(min % 60).toString().padStart(2, '0');
-      return `${h}:${m}`;
-    }
-    function calcRatio(partMin, totalMin) {
-      if (!totalMin || totalMin <= 0) return 0;
-      return (partMin / totalMin) * 100;
-    }
-    function formatPct(val) {
-      return Number(val || 0).toFixed(2);
-    }
-    function formatHM(totalMin) {
-      return `${Math.floor(totalMin / 60)}時間${totalMin % 60}分`;
-    }
+function pctToMinutes(total, uPct, sPct, gPct) {
+  let u = Math.round(total * uPct / 100);
+  let s = Math.round(total * sPct / 100);
+  let g = Math.round(total * gPct / 100);
+  const diff = total - (u + s + g);
+  if (diff !== 0) {
+    if (g >= s && g >= u) g = Math.max(0, g + diff);
+    else if (s >= u) s = Math.max(0, s + diff);
+    else u = Math.max(0, u + diff);
+  }
+  return { u, s, g };
+}
 
-    // ==========================================
-    // Weekly Sleep Schedule & MST (Integrated)
-    // ==========================================
-    function buildWeeklyUI() {
-      const container = document.getElementById('daysContainer');
-      container.innerHTML = '';
-      weekdays.forEach((day, i) => {
-        const block = document.createElement('div');
-        block.className = 'bg-[#f0fbff] rounded-3xl p-4 shadow-sm border border-sky-200 text-center';
-        block.innerHTML = `
-          <div class="text-base font-extrabold text-[#007acc] mb-3 pb-2 border-b border-sky-100 flex items-center justify-between px-1">
-            <span>${weekdayLabels[i]}曜日</span>
-            <span class="text-xs font-bold text-slate-500">
-              合計 <span id="${day}_total" class="text-slate-900">--h--m</span> /
-              MST <span id="${day}_mst" class="text-[#007acc]">--:--</span>
-            </span>
-          </div>
-          <div class="space-y-2.5 text-xs">
-            <div class="bg-white rounded-2xl p-2.5 border border-sky-100">
-              <div class="flex justify-between items-center mb-1.5 px-1">
-                <span class="font-bold text-slate-500">1回目</span>
-                <span id="${day}_score1" class="font-extrabold text-[#007acc]">--点</span>
-              </div>
-              <div class="flex items-center justify-center gap-2">
-                <input type="time" id="${day}_s1" oninput="focusNext(this, '${day}_w1'); evaluateAll(); saveWeeklySchedule();" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-                <span class="text-slate-400 font-bold">〜</span>
-                <input type="time" id="${day}_w1" oninput="evaluateAll(); saveWeeklySchedule();" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl p-2.5 border border-sky-100">
-              <div class="flex justify-between items-center mb-1.5 px-1">
-                <span class="font-bold text-slate-500">2回目</span>
-                <span id="${day}_score2" class="font-extrabold text-[#007acc]">--点</span>
-              </div>
-              <div class="flex items-center justify-center gap-2">
-                <input type="time" id="${day}_s2" oninput="focusNext(this, '${day}_w2'); evaluateAll(); saveWeeklySchedule();" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-                <span class="text-slate-400 font-bold">〜</span>
-                <input type="time" id="${day}_w2" oninput="evaluateAll(); saveWeeklySchedule();" class="w-full px-2 py-1.5 rounded-xl border border-sky-200 bg-[#f0fbff] text-center font-bold outline-none" />
-              </div>
-            </div>
-          </div>
-        `;
-        container.appendChild(block);
+async function handleFiles(files) {
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  const model = document.getElementById("modelSelect").value;
+  if (!apiKey) {
+    alert("先にGemini APIキーを入力・保存してください。");
+    return;
+  }
+  const imageFiles = files.filter(f => f.type.startsWith("image/"));
+  if (!imageFiles.length) return;
+
+  const wrap = document.getElementById("scanProgressWrap");
+  const bar = document.getElementById("scanProgressBar");
+  const status = document.getElementById("scanStatus");
+  wrap.style.display = "block";
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    const file = imageFiles[i];
+    status.textContent = `解析中 (${i + 1} / ${imageFiles.length}): ${file.name}`;
+    bar.style.width = `${Math.round((i / imageFiles.length) * 100)}%`;
+    try {
+      const { base64, mimeType } = await resizeImageToBase64(file);
+      const parsed = await callGeminiOCR(apiKey, model, base64, mimeType);
+      const total = Number(parsed.totalMinutes) || 0;
+      const uPct = Number(parsed.utoutoPct) || 0;
+      const sPct = Number(parsed.suyasuyaPct) || 0;
+      const gPct = Number(parsed.gussuriPct) || 0;
+      const mins = pctToMinutes(total, uPct, sPct, gPct);
+      scanQueue.push({
+        id: crypto.randomUUID(),
+        fileName: file.name,
+        ok: true,
+        date: parsed.date || "",
+        start: parsed.start || "",
+        end: parsed.end || "",
+        total,
+        uPct, sPct, gPct,
+        uMin: mins.u, sMin: mins.s, gMin: mins.g,
+        resultType: ["うとうと","すやすや","ぐっすり","とくちょうなし"].includes(parsed.resultType)
+          ? parsed.resultType : "とくちょうなし"
+      });
+    } catch (err) {
+      scanQueue.push({
+        id: crypto.randomUUID(),
+        fileName: file.name,
+        ok: false,
+        error: err.message
       });
     }
+    renderScanQueue();
+  }
+  bar.style.width = "100%";
+  status.textContent = `完了: ${imageFiles.length}枚を処理しました。内容を確認・修正して登録してください。`;
+}
 
-    function focusNext(current, nextId) {
-      if (current.value) {
-        const nextEl = document.getElementById(nextId);
-        if (nextEl) nextEl.focus();
-      }
+function renderScanQueue() {
+  const container = document.getElementById("scanResults");
+  const actions = document.getElementById("scanQueueActions");
+  actions.style.display = scanQueue.length ? "flex" : "none";
+  container.innerHTML = scanQueue.map((item, idx) => {
+    if (!item.ok) {
+      return `<div class="scan-card" style="border-color:#fca5a5;">
+        <div class="row-actions" style="justify-content:space-between;">
+          <span><span class="badge bg-danger">失敗</span> ${escapeHtml(item.fileName)}</span>
+          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
+        </div>
+        <div class="note" style="color:#b91c1c; margin-top:0.25rem;">${escapeHtml(item.error)}</div>
+      </div>`;
     }
+    return `<div class="scan-card">
+      <div class="row-actions" style="justify-content:space-between; margin-bottom:0.4rem;">
+        <span><span class="badge bg-ok">読取成功</span> ${escapeHtml(item.fileName)}</span>
+        <div class="row-actions">
+          <button class="btn btn-primary btn-sm" onclick="commitSingleScan(${idx})">この1件を登録</button>
+          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
+        </div>
+      </div>
+      <div class="scan-grid">
+        <label>日付<input type="date" value="${item.date}" onchange="scanQueue[${idx}].date=this.value" /></label>
+        <label>就寝<input type="time" value="${item.start}" onchange="scanQueue[${idx}].start=this.value" /></label>
+        <label>起床<input type="time" value="${item.end}" onchange="scanQueue[${idx}].end=this.value" /></label>
+        <label>合計(分)<input type="number" value="${item.total}" onchange="scanQueue[${idx}].total=+this.value" /></label>
+        <label>うとうと(分)<input type="number" value="${item.uMin}" onchange="scanQueue[${idx}].uMin=+this.value" /></label>
+        <label>すやすや(分)<input type="number" value="${item.sMin}" onchange="scanQueue[${idx}].sMin=+this.value" /></label>
+        <label>ぐっすり(分)<input type="number" value="${item.gMin}" onchange="scanQueue[${idx}].gMin=+this.value" /></label>
+        <label>結果
+          <select onchange="scanQueue[${idx}].resultType=this.value">
+            ${["とくちょうなし","うとうと","すやすや","ぐっすり"].map(t => `<option value="${t}" ${item.resultType===t?"selected":""}>${t}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+    </div>`;
+  }).join("");
+}
 
-    function saveWeeklySchedule() {
-      const data = {};
-      weekdays.forEach(day => {
-        data[day] = {
-          s1: document.getElementById(`${day}_s1`).value,
-          w1: document.getElementById(`${day}_w1`).value,
-          s2: document.getElementById(`${day}_s2`).value,
-          w2: document.getElementById(`${day}_w2`).value
-        };
-      });
-      localStorage.setItem(WEEKLY_STORAGE_KEY, JSON.stringify(data));
-    }
+function removeScanItem(idx) {
+  scanQueue.splice(idx, 1);
+  renderScanQueue();
+}
 
-    function loadWeeklySchedule() {
-      try {
-        const raw = localStorage.getItem(WEEKLY_STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        weekdays.forEach(day => {
-          if (data[day]) {
-            document.getElementById(`${day}_s1`).value = data[day].s1 || '';
-            document.getElementById(`${day}_w1`).value = data[day].w1 || '';
-            document.getElementById(`${day}_s2`).value = data[day].s2 || '';
-            document.getElementById(`${day}_w2`).value = data[day].w2 || '';
-          }
-        });
-      } catch (e) {
-        console.error('Failed to load weekly schedule:', e);
-      }
-    }
+function clearScanQueue() {
+  scanQueue = [];
+  renderScanQueue();
+  document.getElementById("scanProgressWrap").style.display = "none";
+}
 
-    function confirmClearWeekly() {
-      showConfirm('週間スケジュールの消去', '月〜日曜日の入力内容をすべて消去しますか？', () => {
-        weekdays.forEach(day => {
-          ['s1', 'w1', 's2', 'w2'].forEach(t => document.getElementById(`${day}_${t}`).value = '');
-          document.getElementById(`${day}_total`).innerText = '--h--m';
-          document.getElementById(`${day}_mst`).innerText = '--:--';
-          document.getElementById(`${day}_score1`).innerText = '--点';
-          document.getElementById(`${day}_score2`).innerText = '--点';
-        });
-        localStorage.removeItem(WEEKLY_STORAGE_KEY);
-        document.getElementById('weeklyStats').innerText = '';
-        document.getElementById('starRatings').innerHTML = '';
-        Chart.getChart('mstChart')?.destroy();
-        showToast('週間スケジュールを消去しました。', 'info');
-      });
-    }
+function commitSingleScan(idx) {
+  const item = scanQueue[idx];
+  if (!item || !item.ok) return;
+  pushRecord(item);
+  reflectToWeekSchedule(item.date, item.start, item.end);
+  scanQueue.splice(idx, 1);
+  renderScanQueue();
+  renderAll();
+  evaluateAll();
+}
 
-    function suggestSleepTime() {
-      const start = timeToMin(document.getElementById('plannedStart').value);
-      const duration = parseInt(document.getElementById('desiredDuration').value, 10);
-      const targetMST = timeToMin(document.getElementById('targetMST').value);
-      const resultDiv = document.getElementById('suggestionResult');
-      resultDiv.innerHTML = '';
+function commitAllScanned() {
+  const valid = scanQueue.filter(i => i.ok);
+  valid.forEach(item => {
+    pushRecord(item);
+    reflectToWeekSchedule(item.date, item.start, item.end);
+  });
+  scanQueue = scanQueue.filter(i => !i.ok);
+  renderScanQueue();
+  renderAll();
+  evaluateAll();
+}
 
-      if (start == null || isNaN(duration) || targetMST == null) {
-        resultDiv.innerHTML = '<div class="text-xs font-bold text-rose-500">入力が不完全です。</div>';
-        return;
-      }
+function pushRecord(item) {
+  const total = Math.max(1, Number(item.total) || (Number(item.uMin) + Number(item.sMin) + Number(item.gMin)));
+  records.push({
+    id: crypto.randomUUID(),
+    date: item.date || "",
+    start: item.start || "",
+    end: item.end || "",
+    total,
+    uMin: Math.max(0, Number(item.uMin) || 0),
+    sMin: Math.max(0, Number(item.sMin) || 0),
+    gMin: Math.max(0, Number(item.gMin) || 0),
+    resultType: item.resultType || "とくちょうなし"
+  });
+  records.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  if (records.length > MAX_RECORDS) records = records.slice(records.length - MAX_RECORDS);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
 
-      let candidates = [];
-      for (let i = 0; i <= 300; i += 5) {
-        let s = (start + i) % 1440;
-        let maxDur = duration;
-        for (let d = maxDur; d >= 30; d -= 5) {
-          let e = (s + d) % 1440;
-          let mst = (s + d / 2) % 1440;
-          let diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
-          if (diff <= 30) {
-            candidates.push({ s, e, d, mst, diff, offset: i });
-            break;
-          }
-        }
-      }
+function calcManualMinutes() {
+  const total = Number(document.getElementById("m_total").value) || 0;
+  const u = Number(document.getElementById("m_u_pct").value) || 0;
+  const s = Number(document.getElementById("m_s_pct").value) || 0;
+  const g = Number(document.getElementById("m_g_pct").value) || 0;
+  const m = pctToMinutes(total, u, s, g);
+  document.getElementById("m_u_min").value = m.u;
+  document.getElementById("m_s_min").value = m.s;
+  document.getElementById("m_g_min").value = m.g;
+}
 
-      if (candidates.length === 0) {
-        resultDiv.innerHTML = '<div class="text-xs font-bold text-amber-700 bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">適した時間帯が見つかりません。</div>';
-        return;
-      }
+function addManualRecord() {
+  const item = {
+    date: document.getElementById("m_date").value,
+    start: document.getElementById("m_start").value,
+    end: document.getElementById("m_end").value,
+    total: Number(document.getElementById("m_total").value) || 0,
+    uMin: Number(document.getElementById("m_u_min").value) || 0,
+    sMin: Number(document.getElementById("m_s_min").value) || 0,
+    gMin: Number(document.getElementById("m_g_min").value) || 0,
+    resultType: document.getElementById("m_result").value
+  };
+  if (item.total <= 0) item.total = item.uMin + item.sMin + item.gMin;
+  if (item.total <= 0) { alert("合計分数または各タイプ分数を入力してください。"); return; }
+  pushRecord(item);
+  reflectToWeekSchedule(item.date, item.start, item.end);
+  renderAll();
+  evaluateAll();
+}
 
-      candidates.sort((a, b) => a.offset - b.offset || b.d - a.d);
-      const top3 = candidates.slice(0, 3);
-      top3.forEach((c, idx) => {
-        const div = document.createElement('div');
-        div.className = 'w-full max-w-md bg-white border border-sky-200 rounded-xl px-4 py-2 text-xs font-bold text-slate-800 shadow-sm flex items-center justify-between';
-        div.innerHTML = `<span class="text-[#007acc]">案${idx + 1}</span><span>${minToTime(c.s)}〜${minToTime(c.e)}</span><span class="text-slate-500">${c.d}分 / MST:${minToTime(c.mst)}</span>`;
-        resultDiv.appendChild(div);
-      });
-    }
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  renderAll();
+}
 
-    function renderStarSVG(count) {
-      let stars = '';
-      for (let i = 1; i <= 3; i++) {
-        const filled = i <= count;
-        stars += `<svg class="w-7 h-7 ${filled ? 'text-amber-400 drop-shadow-sm' : 'text-slate-200'}" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-        </svg>`;
-      }
-      return `<div class="inline-flex items-center gap-0.5">${stars}</div>`;
-    }
+function clearAllRecords() {
+  if (!confirm("保存済みの全データを削除しますか？")) return;
+  records = [];
+  localStorage.setItem(STORAGE_KEY, "[]");
+  renderAll();
+}
 
-    function evaluateAll() {
-      let count = 0, totals = [], msts = [], labelsUsed = [];
-      weekdays.forEach((day, i) => {
-        const s1 = timeToMin(document.getElementById(`${day}_s1`).value);
-        const w1 = timeToMin(document.getElementById(`${day}_w1`).value);
-        const s2 = timeToMin(document.getElementById(`${day}_s2`).value);
-        const w2 = timeToMin(document.getElementById(`${day}_w2`).value);
-        const d1 = s1 != null && w1 != null ? (w1 - s1 + 1440) % 1440 : 0;
-        const d2 = s2 != null && w2 != null ? (w2 - s2 + 1440) % 1440 : 0;
-        const total = d1 + d2;
-        const mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
-        const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0;
-        const score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sleep_records_29.json";
+  a.click();
+}
 
-        document.getElementById(`${day}_total`).innerText = `${Math.floor(total / 60)}h${total % 60}m`;
-        document.getElementById(`${day}_mst`).innerText = mst != null ? minToTime(mst) : '--:--';
-        document.getElementById(`${day}_score1`).innerText = `${score1}点`;
-        document.getElementById(`${day}_score2`).innerText = `${score2}点`;
-
-        if (total > 0 && mst != null) {
-          count++;
-          totals.push(total);
-          msts.push(mst);
-          labelsUsed.push(weekdayLabels[i]);
-        }
-      });
-
-      const ctx = document.getElementById('mstChart').getContext('2d');
-      Chart.getChart('mstChart')?.destroy();
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: labelsUsed,
-          datasets: [{
-            label: 'MST (睡眠中央時刻)',
-            data: msts,
-            backgroundColor: '#99ddff',
-            borderColor: '#007acc',
-            borderWidth: 1,
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: {
-              min: 0,
-              max: 1440,
-              ticks: { callback: v => minToTime(v) }
-            }
-          },
-          plugins: {
-            tooltip: {
-              callbacks: {
-                label: ctx => `MST: ${minToTime(ctx.raw)}`
-              }
-            }
-          }
-        }
-      });
-
-      if (count >= 3) {
-        const diffT = Math.max(...totals) - Math.min(...totals);
-        const diffM = Math.max(...msts) - Math.min(...msts);
-        const starT = diffT <= 120 ? 3 : diffT <= 180 ? 2 : 1;
-        const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : 1;
-        document.getElementById('weeklyStats').innerText =
-          `睡眠時間差: ${(diffT / 60).toFixed(1)}h ／ MST差: ${(diffM / 60).toFixed(1)}h`;
-        document.getElementById('starRatings').innerHTML = `
-          <div class="bg-white px-5 py-3 rounded-2xl border border-sky-200 flex items-center gap-3 shadow-sm">
-            <span class="text-xs font-extrabold text-slate-600">合計評価</span>
-            ${renderStarSVG(starT)}
-          </div>
-          <div class="bg-white px-5 py-3 rounded-2xl border border-sky-200 flex items-center gap-3 shadow-sm">
-            <span class="text-xs font-extrabold text-slate-600">MST評価</span>
-            ${renderStarSVG(starM)}
-          </div>
-        `;
-      } else {
-        document.getElementById('weeklyStats').innerText = count > 0 ? `現在 ${count}日分のデータがあります（3日以上で星評価を表示）` : '';
-        document.getElementById('starRatings').innerHTML = '';
-      }
-    }
-
-    function applyFormToWeeklySchedule(showFeedback = true) {
-      const dateStr = document.getElementById('input-date').value;
-      const bed = document.getElementById('input-bedtime').value;
-      const wake = document.getElementById('input-waketime').value;
-
-      if (!dateStr || !bed || !wake) {
-        if (showFeedback) showToast('日付・就寝時刻・起床時刻を入力してください。', 'error');
-        return;
-      }
-
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const dayKey = jsDayToKey[dt.getDay()];
-      const dayIdx = weekdays.indexOf(dayKey);
-      const dayLabel = weekdayLabels[dayIdx];
-
-      const s1El = document.getElementById(`${dayKey}_s1`);
-      const w1El = document.getElementById(`${dayKey}_w1`);
-      const s2El = document.getElementById(`${dayKey}_s2`);
-      const w2El = document.getElementById(`${dayKey}_w2`);
-
-      let slot = '1回目';
-      if (!s1El.value && !w1El.value) {
-        s1El.value = bed;
-        w1El.value = wake;
-      } else {
-        s2El.value = bed;
-        w2El.value = wake;
-        slot = '2回目';
-      }
-
-      saveWeeklySchedule();
-      evaluateAll();
-      if (showFeedback) {
-        showToast(`${dayLabel}曜日の${slot} (${bed}〜${wake}) に反映しました！`, 'success');
-      }
-    }
-
-    // ==========================================
-    // Storage (Past 29 records)
-    // ==========================================
-    function loadRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) records = parsed;
-        }
-      } catch (e) {
-        console.error('Failed to load records:', e);
-        records = [];
-      }
-    }
-
-    function saveRecords() {
-      if (records.length > MAX_RECORDS) {
-        records.sort((a, b) => a.date.localeCompare(b.date));
-        records = records.slice(records.length - MAX_RECORDS);
-      }
+function importJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error("配列形式ではありません");
+      records = data.slice(-MAX_RECORDS);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      document.getElementById('header-count').textContent = records.length;
-    }
-
-    // ==========================================
-    // OCR via Gemini API
-    // ==========================================
-    function setupDropzone() {
-      const dropzone = document.getElementById('dropzone');
-      const fileInput = document.getElementById('image-input');
-
-      ['dragenter', 'dragover'].forEach(evt => {
-        dropzone.addEventListener(evt, e => {
-          e.preventDefault();
-          dropzone.classList.add('drop-active');
-        });
-      });
-      ['dragleave', 'drop'].forEach(evt => {
-        dropzone.addEventListener(evt, e => {
-          e.preventDefault();
-          dropzone.classList.remove('drop-active');
-        });
-      });
-      dropzone.addEventListener('drop', e => {
-        const file = e.dataTransfer?.files?.[0];
-        if (file) processImageFile(file);
-      });
-      fileInput.addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (file) processImageFile(file);
-        fileInput.value = '';
-      });
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function processImageFile(file) {
-      if (!file.type.startsWith('image/')) {
-        showToast('画像ファイルを選択してください。', 'error');
-        return;
-      }
-
-      const preview = document.getElementById('image-preview');
-      const content = document.getElementById('dropzone-content');
-      const loading = document.getElementById('ocr-loading');
-
-      preview.src = URL.createObjectURL(file);
-      preview.classList.remove('hidden');
-      content.classList.add('hidden');
-      loading.classList.remove('hidden');
-
-      try {
-        const base64Data = await fileToBase64(file);
-        const prompt = `この画像はポケモンスリープの睡眠リサーチ詳細画面です。
-以下の情報を読み取り、必ず指定のJSON形式で返してください。
-- date: 日付（YYYY-MM-DD形式、例: "2026-12-19"）
-- bedtime: 就寝時刻（HH:MM形式、例: "10:58"）
-- waketime: 起床時刻（HH:MM形式、例: "16:31"）
-- hours: 睡眠時間の「時間」の数値
-- minutes: 睡眠時間の「分」の数値
-- utoutoPct: うとうとのパーセンテージ（整数）
-- suyasuyaPct: すやすやのパーセンテージ（整数）
-- gussuriPct: ぐっすりのパーセンテージ（整数）
-- actualType: 画面に表示されている睡眠タイプ（"うとうと" / "すやすや" / "ぐっすり" / "とくちょうなし" のいずれか）`;
-
-        const payload = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: prompt },
-              { inlineData: { mimeType: file.type, data: base64Data } }
-            ]
-          }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                date: { type: 'STRING' },
-                bedtime: { type: 'STRING' },
-                waketime: { type: 'STRING' },
-                hours: { type: 'INTEGER' },
-                minutes: { type: 'INTEGER' },
-                utoutoPct: { type: 'INTEGER' },
-                suyasuyaPct: { type: 'INTEGER' },
-                gussuriPct: { type: 'INTEGER' },
-                actualType: { type: 'STRING' }
-              },
-              required: ['date', 'bedtime', 'waketime', 'hours', 'minutes', 'utoutoPct', 'suyasuyaPct', 'gussuriPct', 'actualType']
-            }
-          }
-        };
-
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        let response = null;
-        for (let i = 0; i < 3; i++) {
-          response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) break;
-          await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
-        }
-
-        if (!response || !response.ok) throw new Error('APIリクエストに失敗しました');
-        const result = await response.json();
-        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('読み取り結果が空でした');
-
-        const data = JSON.parse(text);
-        document.getElementById('input-date').value = data.date || '2026-12-19';
-        document.getElementById('input-bedtime').value = data.bedtime || '';
-        document.getElementById('input-waketime').value = data.waketime || '';
-        document.getElementById('input-hours').value = data.hours ?? 0;
-        document.getElementById('input-minutes').value = data.minutes ?? 0;
-        document.getElementById('input-pct-utouto').value = data.utoutoPct ?? 0;
-        document.getElementById('input-pct-suyasuya').value = data.suyasuyaPct ?? 0;
-        document.getElementById('input-pct-gussuri').value = data.gussuriPct ?? 0;
-
-        const validTypes = ['うとうと', 'すやすや', 'ぐっすり', 'とくちょうなし'];
-        document.getElementById('input-actual-type').value = validTypes.includes(data.actualType) ? data.actualType : 'とくちょうなし';
-
-        syncTotalMinutesFromHM();
-        applyPercentToMinutes();
-
-        if (document.getElementById('auto-sync-weekly').checked) {
-          applyFormToWeeklySchedule(false);
-          showToast('スクショを読み取り、フォームと週間スケジュールに反映しました！', 'success');
-        } else {
-          showToast('スクショを読み取り、フォームに反映しました！', 'success');
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('画像の読み取りに失敗しました。手動で入力するか別の画像をお試しください。', 'error');
-      } finally {
-        loading.classList.add('hidden');
-      }
-    }
-
-    function loadSampleScreenshotData() {
-      document.getElementById('edit-id').value = '';
-      document.getElementById('form-mode-title').textContent = '睡眠データの登録（サンプル反映済）';
-      document.getElementById('cancel-edit-btn').classList.add('hidden');
-      document.getElementById('input-date').value = SAMPLE_RECORD.date;
-      document.getElementById('input-bedtime').value = SAMPLE_RECORD.bedtime;
-      document.getElementById('input-waketime').value = SAMPLE_RECORD.waketime;
-      document.getElementById('input-hours').value = 5;
-      document.getElementById('input-minutes').value = 33;
-      document.getElementById('input-pct-utouto').value = 0;
-      document.getElementById('input-pct-suyasuya').value = 1;
-      document.getElementById('input-pct-gussuri').value = 99;
-      document.getElementById('input-actual-type').value = SAMPLE_RECORD.actualType;
-      syncTotalMinutesFromHM();
-      applyPercentToMinutes();
-
-      if (document.getElementById('auto-sync-weekly').checked) {
-        applyFormToWeeklySchedule(false);
-        showToast('サンプルを読み込み、週間スケジュール(土曜)にも反映しました！', 'success');
-      } else {
-        showToast('サンプルデータをフォームに読み込みました。', 'info');
-      }
-    }
-
-    // ==========================================
-    // Form Sync & CRUD
-    // ==========================================
-    function getFormTotalMinutes() {
-      const h = parseInt(document.getElementById('input-hours').value || '0', 10);
-      const m = parseInt(document.getElementById('input-minutes').value || '0', 10);
-      return Math.max(0, h * 60 + m);
-    }
-
-    function syncTotalMinutesFromHM() {
-      document.getElementById('display-total-min').textContent = getFormTotalMinutes();
-      updateLiveRatios();
-    }
-
-    function applyPercentToMinutes() {
-      const total = getFormTotalMinutes();
-      const pu = Number(document.getElementById('input-pct-utouto').value || 0);
-      const ps = Number(document.getElementById('input-pct-suyasuya').value || 0);
-      const pg = Number(document.getElementById('input-pct-gussuri').value || 0);
-
-      const mu = Math.round((total * pu) / 100);
-      const ms = Math.round((total * ps) / 100);
-      let mg = total - mu - ms;
-      if (mg < 0) mg = Math.round((total * pg) / 100);
-
-      document.getElementById('input-min-utouto').value = mu;
-      document.getElementById('input-min-suyasuya').value = ms;
-      document.getElementById('input-min-gussuri').value = mg;
-      updateLiveRatios();
-    }
-
-    function updateLiveRatios() {
-      const total = getFormTotalMinutes();
-      const mu = parseInt(document.getElementById('input-min-utouto').value || '0', 10);
-      const ms = parseInt(document.getElementById('input-min-suyasuya').value || '0', 10);
-      const mg = parseInt(document.getElementById('input-min-gussuri').value || '0', 10);
-
-      document.getElementById('live-ratio-utouto').textContent = `${formatPct(calcRatio(mu, total))}%`;
-      document.getElementById('live-ratio-suyasuya').textContent = `${formatPct(calcRatio(ms, total))}%`;
-      document.getElementById('live-ratio-gussuri').textContent = `${formatPct(calcRatio(mg, total))}%`;
-
-      const sum = mu + ms + mg;
-      const badge = document.getElementById('min-sum-status');
-      if (sum === total) {
-        badge.textContent = `合計一致 (${sum}分)`;
-        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-      } else {
-        const diff = sum - total;
-        badge.textContent = `合計 ${sum}分 (${diff > 0 ? '+' : ''}${diff}分のズレ)`;
-        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-      }
-    }
-
-    function handleSaveRecord(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-id').value;
-      const date = document.getElementById('input-date').value;
-      const bedtime = document.getElementById('input-bedtime').value;
-      const waketime = document.getElementById('input-waketime').value;
-      const totalMinutes = getFormTotalMinutes();
-      const utoutoMin = parseInt(document.getElementById('input-min-utouto').value || '0', 10);
-      const suyasuyaMin = parseInt(document.getElementById('input-min-suyasuya').value || '0', 10);
-      const gussuriMin = parseInt(document.getElementById('input-min-gussuri').value || '0', 10);
-      const actualType = document.getElementById('input-actual-type').value;
-
-      if (totalMinutes <= 0) {
-        showToast('合計睡眠時間は1分以上で入力してください。', 'error');
-        return;
-      }
-
-      if (id) {
-        const idx = records.findIndex(r => r.id === id);
-        if (idx !== -1) {
-          records[idx] = { id, date, bedtime, waketime, totalMinutes, utoutoMin, suyasuyaMin, gussuriMin, actualType };
-          showToast('記録を更新しました。', 'success');
-        }
-      } else {
-        records.push({ id: generateId(), date, bedtime, waketime, totalMinutes, utoutoMin, suyasuyaMin, gussuriMin, actualType });
-        showToast(records.length > MAX_RECORDS ? '保存しました（古いデータが押し出されました）' : '新しい記録を保存しました。', 'success');
-      }
-
-      saveRecords();
-      resetForm();
       renderAll();
+    } catch (err) {
+      alert("読み込みエラー: " + err.message);
     }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
 
-    function editRecord(id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('edit-id').value = r.id;
-      document.getElementById('form-mode-title').textContent = '睡眠データの編集';
-      document.getElementById('cancel-edit-btn').classList.remove('hidden');
-      document.getElementById('input-date').value = r.date;
-      document.getElementById('input-bedtime').value = r.bedtime || '';
-      document.getElementById('input-waketime').value = r.waketime || '';
-      document.getElementById('input-hours').value = Math.floor(r.totalMinutes / 60);
-      document.getElementById('input-minutes').value = r.totalMinutes % 60;
-      document.getElementById('input-min-utouto').value = r.utoutoMin;
-      document.getElementById('input-min-suyasuya').value = r.suyasuyaMin;
-      document.getElementById('input-min-gussuri').value = r.gussuriMin;
-      document.getElementById('input-actual-type').value = r.actualType || 'とくちょうなし';
+function ratio(min, total) {
+  return total > 0 ? (min / total) * 100 : 0;
+}
 
-      document.getElementById('input-pct-utouto').value = Math.round(calcRatio(r.utoutoMin, r.totalMinutes));
-      document.getElementById('input-pct-suyasuya').value = Math.round(calcRatio(r.suyasuyaMin, r.totalMinutes));
-      document.getElementById('input-pct-gussuri').value = Math.round(calcRatio(r.gussuriMin, r.totalMinutes));
+function getBorderRatio(typeKey) {
+  const minKey = typeKey + "Min";
+  const vals = records
+    .filter(r => r[minKey] > 0 && r.total > 0)
+    .map(r => ratio(r[minKey], r.total))
+    .sort((a, b) => b - a);
+  if (vals.length === 0) return null;
+  if (vals.length < 10) return 0;
+  return vals[9];
+}
 
-      syncTotalMinutesFromHM();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+function renderAll() {
+  document.getElementById("recordCount").textContent = records.length;
+  const tbody = document.getElementById("recordsTbody");
+  tbody.innerHTML = records.slice().reverse().map(r => {
+    const cls = r.resultType === "うとうと" ? "bg-utouto"
+      : r.resultType === "すやすや" ? "bg-suyasuya"
+      : r.resultType === "ぐっすり" ? "bg-gussuri" : "bg-tokucho";
+    return `<tr>
+      <td>${r.date || "-"}</td>
+      <td>${r.start || "--:--"}〜${r.end || "--:--"}</td>
+      <td>${r.total}分</td>
+      <td>${r.uMin}分<br><span class="note">${ratio(r.uMin, r.total).toFixed(2)}%</span></td>
+      <td>${r.sMin}分<br><span class="note">${ratio(r.sMin, r.total).toFixed(2)}%</span></td>
+      <td>${r.gMin}分<br><span class="note">${ratio(r.gMin, r.total).toFixed(2)}%</span></td>
+      <td><span class="badge ${cls}">${r.resultType}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">削除</button></td>
+    </tr>`;
+  }).join("");
+
+  renderRankings();
+  updateSimulator();
+}
+
+function renderRankings() {
+  const types = [
+    { key: "u", name: "うとうと", cls: "bg-utouto" },
+    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
+    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
+  ];
+  document.getElementById("borderSummary").innerHTML = types.map(t => {
+    const b = getBorderRatio(t.key);
+    const txt = b === null ? "データなし" : (b === 0 ? "0分超で候補" : `${b.toFixed(2)}%以上`);
+    return `<span class="badge ${t.cls}">${t.name} 10位ボーダー: ${txt}</span>`;
+  }).join("");
+
+  document.getElementById("rankGrid").innerHTML = types.map(t => {
+    const sorted = records
+      .map(r => ({ date: r.date || "-", min: r[t.key + "Min"], total: r.total, pct: ratio(r[t.key + "Min"], r.total) }))
+      .sort((a, b) => b.pct - a.pct);
+    const border = getBorderRatio(t.key);
+    let rows = sorted.slice(0, 12).map((item, idx) => {
+      const isZero = item.min === 0;
+      const isBorder = !isZero && border !== null && border > 0 && Math.abs(item.pct - border) < 1e-6;
+      const rankLabel = isZero ? "候補外" : `${idx + 1}位`;
+      return `<tr class="${isBorder ? "border-row" : ""}">
+        <td>${rankLabel}</td>
+        <td>${item.date}</td>
+        <td>${item.min} / ${item.total}分</td>
+        <td>${item.pct.toFixed(2)}%</td>
+      </tr>`;
+    }).join("");
+    if (!rows) rows = `<tr><td colspan="4" class="note">データがありません</td></tr>`;
+    return `<div>
+      <h3><span class="badge ${t.cls}">${t.name}</span> 上位ランキング</h3>
+      <table>
+        <thead><tr><th>順位</th><th>日付</th><th>分数</th><th>割合</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }).join("");
+}
+
+// シミュレーター
+function updateSimulator() {
+  const score = Math.min(100, Math.max(1, Number(document.getElementById("simScore").value) || 100));
+  const totalMin = Math.round(score * 5.1);
+  document.getElementById("simTotalMin").value = totalMin;
+  syncSliderMax(totalMin);
+  renderSimThresholds(totalMin);
+  evaluateSimSliders(totalMin);
+}
+
+function onSimTotalMinChange() {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  document.getElementById("simScore").value = Math.min(100, Math.max(1, Math.round(totalMin / 5.1)));
+  syncSliderMax(totalMin);
+  renderSimThresholds(totalMin);
+  evaluateSimSliders(totalMin);
+}
+
+function syncSliderMax(totalMin) {
+  ["u","s","g"].forEach(k => {
+    const el = document.getElementById("sl_" + k);
+    el.max = totalMin;
+    if (+el.value > totalMin) el.value = totalMin;
+  });
+}
+
+function onSliderInput(changed) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  evaluateSimSliders(totalMin);
+}
+
+function renderSimThresholds(totalMin) {
+  const types = [
+    { key: "u", name: "うとうと", cls: "bg-utouto" },
+    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
+    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
+  ];
+  const rows = types.map(t => {
+    const b = getBorderRatio(t.key);
+    let needPct = "-", needMin = "-";
+    if (b === null || b === 0) {
+      needPct = "0%超";
+      needMin = "1分以上";
+    } else {
+      const m = Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9));
+      needPct = `${b.toFixed(2)}%以上`;
+      needMin = `${m}分以上`;
     }
+    return `<tr>
+      <td><span class="badge ${t.cls}">${t.name}</span></td>
+      <td>${needPct}</td>
+      <td>${needMin}（合計${totalMin}分中）</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("simThresholdBox").innerHTML = `
+    <table>
+      <thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
 
-    function resetForm() {
-      document.getElementById('edit-id').value = '';
-      document.getElementById('form-mode-title').textContent = '睡眠データの登録';
-      document.getElementById('cancel-edit-btn').classList.add('hidden');
-      syncTotalMinutesFromHM();
-    }
+function evaluateSimSliders(totalMin) {
+  const u = +document.getElementById("sl_u").value;
+  const s = +document.getElementById("sl_s").value;
+  const g = +document.getElementById("sl_g").value;
+  const sum = u + s + g;
+  const base = sum > 0 ? sum : totalMin;
 
-    function deleteRecord(id) {
-      showConfirm('データの削除', 'この睡眠データを削除してもよろしいですか？', () => {
-        records = records.filter(r => r.id !== id);
-        saveRecords();
-        renderAll();
-        showToast('データを削除しました。', 'info');
+  document.getElementById("lbl_u").textContent = `${u}分 (${ratio(u, base).toFixed(2)}%)`;
+  document.getElementById("lbl_s").textContent = `${s}分 (${ratio(s, base).toFixed(2)}%)`;
+  document.getElementById("lbl_g").textContent = `${g}分 (${ratio(g, base).toFixed(2)}%)`;
+  document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分` + (sum !== totalMin ? "（現在値合計を分母として割合計算）" : "");
+
+  const candidates = [];
+  [["u","うとうと"],["s","すやすや"],["g","ぐっすり"]].forEach(([k, name]) => {
+    const val = k === "u" ? u : k === "s" ? s : g;
+    if (val <= 0) return;
+    const b = getBorderRatio(k);
+    if (b === null || b === 0 || ratio(val, base) + 1e-9 >= b) candidates.push(name);
+  });
+
+  let verdict = "";
+  if (candidates.length === 0) verdict = "とくちょうなし";
+  else if (candidates.length === 1) verdict = `${candidates[0]}（確定）`;
+  else verdict = `${candidates.join(" / ")} から均等ランダム抽選`;
+
+  document.getElementById("simResult").innerHTML =
+    `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:700; color:#007acc; margin-top:0.2rem;">判定: ${verdict}</div>`;
+}
+
+// 週間スケジュール・MST
+function timeToMin(t) {
+  if (!t) return null;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+function minToTime(min) {
+  min = (min + 1440) % 1440;
+  const h = Math.floor(min / 60).toString().padStart(2, "0");
+  const m = Math.floor(min % 60).toString().padStart(2, "0");
+  return `${h}:${m}`;
+}
+function focusNext(current, nextId) {
+  if (current.value) document.getElementById(nextId).focus();
+}
+
+function buildWeekUI() {
+  const container = document.getElementById("daysContainer");
+  container.innerHTML = "";
+  weekdays.forEach((day, i) => {
+    const block = document.createElement("div");
+    block.className = "day-block";
+    block.innerHTML = `
+      <div class="day-title">${dayLabels[i]}曜日</div>
+      <div class="table-grid"><div>就寝</div><div></div><div>起床</div><div>点数</div><div>合計</div><div>MST</div></div>
+      <div class="table-grid">
+        <div><input type="time" id="${day}_s1" oninput="focusNext(this,'${day}_w1'); evaluateAll(); saveWeekSchedule();"></div>
+        <div>〜</div>
+        <div><input type="time" id="${day}_w1" oninput="evaluateAll(); saveWeekSchedule();"></div>
+        <div id="${day}_score1">--点</div><div></div><div></div>
+      </div>
+      <div class="table-grid"><div></div><div></div><div></div><div></div>
+        <div id="${day}_total">--h--m</div><div id="${day}_mst">--:--</div></div>
+      <div class="table-grid">
+        <div><input type="time" id="${day}_s2" oninput="focusNext(this,'${day}_w2'); evaluateAll(); saveWeekSchedule();"></div>
+        <div>〜</div>
+        <div><input type="time" id="${day}_w2" oninput="evaluateAll(); saveWeekSchedule();"></div>
+        <div id="${day}_score2">--点</div><div></div><div></div>
+      </div>`;
+    container.appendChild(block);
+  });
+}
+
+function saveWeekSchedule() {
+  const data = {};
+  weekdays.forEach(d => {
+    data[d] = {
+      s1: document.getElementById(`${d}_s1`).value,
+      w1: document.getElementById(`${d}_w1`).value,
+      s2: document.getElementById(`${d}_s2`).value,
+      w2: document.getElementById(`${d}_w2`).value
+    };
+  });
+  localStorage.setItem(WEEK_KEY, JSON.stringify(data));
+}
+
+function loadWeekSchedule() {
+  try {
+    const data = JSON.parse(localStorage.getItem(WEEK_KEY) || "{}");
+    weekdays.forEach(d => {
+      if (!data[d]) return;
+      ["s1","w1","s2","w2"].forEach(k => {
+        if (data[d][k]) document.getElementById(`${d}_${k}`).value = data[d][k];
       });
-    }
+    });
+  } catch {}
+}
 
-    function confirmClearAll() {
-      if (records.length === 0) return;
-      showConfirm('全データの削除', '保存されているすべての睡眠データを削除します。よろしいですか？', () => {
-        records = [];
-        saveRecords();
-        renderAll();
-        showToast('すべてのデータを削除しました。', 'info');
-      });
-    }
+function reflectToWeekSchedule(dateStr, start, end) {
+  if (!dateStr || !start || !end) return;
+  const dt = new Date(dateStr + "T00:00:00");
+  if (isNaN(dt.getTime())) return;
+  const jsDay = dt.getDay(); // 0=日,1=月...
+  const idx = jsDay === 0 ? 6 : jsDay - 1;
+  const day = weekdays[idx];
+  const s1El = document.getElementById(`${day}_s1`);
+  const w1El = document.getElementById(`${day}_w1`);
+  const s2El = document.getElementById(`${day}_s2`);
+  const w2El = document.getElementById(`${day}_w2`);
+  if (!s1El.value && !w1El.value) {
+    s1El.value = start;
+    w1El.value = end;
+  } else if (s1El.value === start && w1El.value === end) {
+    return;
+  } else {
+    s2El.value = start;
+    w2El.value = end;
+  }
+  saveWeekSchedule();
+}
 
-    // ==========================================
-    // Export / Import JSON
-    // ==========================================
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pokesleep_records_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSONファイルを出力しました。', 'success');
-    }
+function clearWeekSchedule() {
+  weekdays.forEach(day => {
+    ["s1","w1","s2","w2"].forEach(t => document.getElementById(`${day}_${t}`).value = "");
+    document.getElementById(`${day}_total`).innerText = "--h--m";
+    document.getElementById(`${day}_mst`).innerText = "--:--";
+    document.getElementById(`${day}_score1`).innerText = "--点";
+    document.getElementById(`${day}_score2`).innerText = "--点";
+  });
+  document.getElementById("weeklyStats").innerText = "";
+  document.getElementById("starRatings").innerHTML = "";
+  localStorage.removeItem(WEEK_KEY);
+  Chart.getChart("mstChart")?.destroy();
+}
 
-    function importJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) throw new Error('配列形式ではありません');
-          records = parsed.map(item => ({
-            id: item.id || generateId(),
-            date: item.date || '2026-12-19',
-            bedtime: item.bedtime || '',
-            waketime: item.waketime || '',
-            totalMinutes: Number(item.totalMinutes || 0),
-            utoutoMin: Number(item.utoutoMin || 0),
-            suyasuyaMin: Number(item.suyasuyaMin || 0),
-            gussuriMin: Number(item.gussuriMin || 0),
-            actualType: item.actualType || 'とくちょうなし'
-          }));
-          saveRecords();
-          renderAll();
-          showToast(`${records.length}件のデータを読み込みました！`, 'success');
-        } catch (err) {
-          showToast('JSONファイルの形式が正しくありません。', 'error');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    // ==========================================
-    // Rendering: Table & Rankings
-    // ==========================================
-    function renderAll() {
-      document.getElementById('header-count').textContent = records.length;
-      renderRecordsTable();
-      renderRankings();
-      updateSimulator();
-    }
-
-    function getTypeBadge(type) {
-      if (type === 'うとうと') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">うとうと</span>';
-      if (type === 'すやすや') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">すやすや</span>';
-      if (type === 'ぐっすり') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-800">ぐっすり</span>';
-      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">とくちょうなし</span>';
-    }
-
-    function renderRecordsTable() {
-      const tbody = document.getElementById('records-tbody');
-      const empty = document.getElementById('records-empty');
-      tbody.innerHTML = '';
-
-      if (records.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date));
-      sorted.forEach((r, idx) => {
-        const pu = formatPct(calcRatio(r.utoutoMin, r.totalMinutes));
-        const ps = formatPct(calcRatio(r.suyasuyaMin, r.totalMinutes));
-        const pg = formatPct(calcRatio(r.gussuriMin, r.totalMinutes));
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-sky-50/40 transition';
-        tr.innerHTML = `
-          <td class="py-3 px-3 text-xs font-bold text-slate-400">${idx + 1}</td>
-          <td class="py-3 px-2 font-bold text-slate-800 whitespace-nowrap">${r.date}</td>
-          <td class="py-3 px-2 whitespace-nowrap">
-            <div class="font-bold text-slate-700 text-xs">${formatHM(r.totalMinutes)} (${r.totalMinutes}分)</div>
-            <div class="text-[11px] text-slate-400">${r.bedtime || '--:--'}〜${r.waketime || '--:--'}</div>
-          </td>
-          <td class="py-3 px-2 whitespace-nowrap text-xs">
-            <span class="font-bold text-amber-700">${r.utoutoMin}分</span>
-            <span class="text-slate-500">(${pu}%)</span>
-          </td>
-          <td class="py-3 px-2 whitespace-nowrap text-xs">
-            <span class="font-bold text-sky-700">${r.suyasuyaMin}分</span>
-            <span class="text-slate-500">(${ps}%)</span>
-          </td>
-          <td class="py-3 px-2 whitespace-nowrap text-xs">
-            <span class="font-bold text-violet-700">${r.gussuriMin}分</span>
-            <span class="text-slate-500">(${pg}%)</span>
-          </td>
-          <td class="py-3 px-2 whitespace-nowrap">${getTypeBadge(r.actualType)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
-            <button onclick="editRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-[#007acc] text-xs font-bold transition">編集</button>
-            <button onclick="deleteRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xs font-bold transition">削除</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function getTypeRanking(typeKey) {
-      const minField = `${typeKey}Min`;
-      const enriched = records.map(r => {
-        const m = Number(r[minField] || 0);
-        const total = Number(r.totalMinutes || 0);
-        const ratio = calcRatio(m, total);
-        return { ...r, typeMin: m, ratio };
-      });
-      enriched.sort((a, b) => b.ratio - a.ratio || b.date.localeCompare(a.date));
-      const borderlineRatio = enriched.length >= 10 ? enriched[9].ratio : 0;
-      return { list: enriched, borderlineRatio };
-    }
-
-    function renderRankings() {
-      const types = [
-        { key: 'utouto', container: 'ranking-utouto', badge: 'border-badge-utouto', activeBg: 'bg-amber-50 border-amber-300', barColor: 'bg-amber-400' },
-        { key: 'suyasuya', container: 'ranking-suyasuya', badge: 'border-badge-suyasuya', activeBg: 'bg-sky-50 border-sky-300', barColor: 'bg-sky-400' },
-        { key: 'gussuri', container: 'ranking-gussuri', badge: 'border-badge-gussuri', activeBg: 'bg-violet-50 border-violet-300', barColor: 'bg-violet-500' }
-      ];
-
-      types.forEach(t => {
-        const { list, borderlineRatio } = getTypeRanking(t.key);
-        const badge = document.getElementById(t.badge);
-        badge.textContent = list.length >= 10
-          ? `10位ボーダー: ${formatPct(borderlineRatio)}%`
-          : `10位未満 (${list.length}件): 1分以上で候補`;
-
-        const el = document.getElementById(t.container);
-        el.innerHTML = '';
-        if (list.length === 0) {
-          el.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">データがありません</div>';
-          return;
-        }
-
-        list.forEach((item, index) => {
-          const rank = index + 1;
-          const isTenth = (list.length >= 10 && rank === 10);
-          if (rank > 10 && item.ratio < borderlineRatio) return;
-
-          const row = document.createElement('div');
-          row.className = `p-2.5 rounded-xl border flex flex-col gap-1.5 transition ${isTenth ? `${t.activeBg} ring-2 ring-offset-1 ring-sky-200` : 'bg-white border-sky-100'}`;
-          row.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg ${isTenth ? 'bg-slate-900 text-white' : 'bg-[#f0fbff] text-slate-700 border border-sky-200'} flex items-center justify-center text-xs font-extrabold shrink-0">${rank}</span>
-                <div class="truncate">
-                  <div class="text-xs font-bold text-slate-800">${item.date}</div>
-                  <div class="text-[10px] text-slate-500">${item.typeMin}分 / ${item.totalMinutes}分</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-extrabold text-slate-900">${formatPct(item.ratio)}%</div>
-                ${item.typeMin === 0
-                  ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">0分・候補外</span>'
-                  : (isTenth ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">10位ボーダー</span>' : '')
-                }
-              </div>
-            </div>
-            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${t.barColor} rounded-full" style="width: ${Math.min(100, item.ratio)}%"></div>
-            </div>
-          `;
-          el.appendChild(row);
-        });
-      });
-    }
-
-    // ==========================================
-    // Simulator (510 min = 100 pts)
-    // ==========================================
-    function syncScoreRange(val) {
-      document.getElementById('sim-score').value = val;
-      updateSimulator();
-    }
-
-    function getSimTotalMinutes() {
-      const score = Math.min(100, Math.max(1, parseInt(document.getElementById('sim-score').value || '65', 10)));
-      return Math.ceil(score * 5.1);
-    }
-
-    function getRequiredMinForType(typeKey, totalMin) {
-      const { borderlineRatio } = getTypeRanking(typeKey);
-      const rawMin = Math.ceil((borderlineRatio / 100) * totalMin);
-      const reqMin = Math.max(1, rawMin);
-      return { borderlineRatio, reqMin, actualPct: calcRatio(reqMin, totalMin) };
-    }
-
-    function updateSimulator() {
-      const score = Math.min(100, Math.max(1, parseInt(document.getElementById('sim-score').value || '65', 10)));
-      document.getElementById('sim-score-range').value = score;
-
-      const totalMin = getSimTotalMinutes();
-      document.getElementById('sim-total-min').textContent = totalMin;
-      document.getElementById('sim-total-hm').textContent = `(${formatHM(totalMin)})`;
-
-      ['utouto', 'suyasuya', 'gussuri'].forEach(k => {
-        const req = getRequiredMinForType(k, totalMin);
-        document.getElementById(`req-border-${k}`).textContent = formatPct(req.borderlineRatio);
-        document.getElementById(`req-min-${k}`).textContent = req.reqMin;
-        document.getElementById(`req-pct-${k}`).textContent = formatPct(req.actualPct);
-        const note = document.getElementById(`req-note-${k}`);
-        if (records.length < 10) {
-          note.textContent = '※過去記録が10件未満のため、1分以上あれば候補になります。';
-        } else if (req.borderlineRatio === 0) {
-          note.textContent = '※10位が0%ですが、0分は候補外のため最低1分以上必要です。';
-        } else {
-          note.textContent = `※${req.reqMin}分で${formatPct(req.actualPct)}%となり、10位ボーダー(${formatPct(req.borderlineRatio)}%)を超えます。`;
-        }
-      });
-
-      ['utouto', 'suyasuya', 'gussuri'].forEach(k => {
-        document.getElementById(`alloc-range-${k}`).max = totalMin;
-      });
-
-      const sum = currentAlloc.utouto + currentAlloc.suyasuya + currentAlloc.gussuri;
-      if (sum !== totalMin) {
-        currentAlloc.utouto = Math.min(currentAlloc.utouto, totalMin);
-        currentAlloc.suyasuya = Math.min(currentAlloc.suyasuya, totalMin - currentAlloc.utouto);
-        currentAlloc.gussuri = totalMin - currentAlloc.utouto - currentAlloc.suyasuya;
-      }
-      renderAllocationUI(totalMin);
-    }
-
-    function onAllocSliderChange(changedKey, newVal) {
-      const totalMin = getSimTotalMinutes();
-      const val = Math.min(totalMin, Math.max(0, parseInt(newVal || '0', 10)));
-      currentAlloc[changedKey] = val;
-
-      const others = ['utouto', 'suyasuya', 'gussuri'].filter(k => k !== changedKey);
-      const remaining = totalMin - val;
-      const otherSum = currentAlloc[others[0]] + currentAlloc[others[1]];
-
-      if (otherSum === 0) {
-        currentAlloc[others[0]] = 0;
-        currentAlloc[others[1]] = remaining;
-      } else {
-        const first = Math.round((currentAlloc[others[0]] / otherSum) * remaining);
-        currentAlloc[others[0]] = Math.max(0, Math.min(remaining, first));
-        currentAlloc[others[1]] = remaining - currentAlloc[others[0]];
-      }
-      renderAllocationUI(totalMin);
-    }
-
-    function applyTargetPreset(targetKey) {
-      const totalMin = getSimTotalMinutes();
-      currentAlloc = { utouto: 0, suyasuya: 0, gussuri: 0 };
-      currentAlloc[targetKey] = totalMin;
-      renderAllocationUI(totalMin);
-    }
-
-    function renderAllocationUI(totalMin) {
-      const meta = {
-        utouto: { label: 'うとうと', color: 'text-amber-700', bg: 'bg-amber-50 border-amber-300' },
-        suyasuya: { label: 'すやすや', color: 'text-sky-700', bg: 'bg-sky-50 border-sky-300' },
-        gussuri: { label: 'ぐっすり', color: 'text-violet-700', bg: 'bg-violet-50 border-violet-300' }
-      };
-
-      const candidates = [];
-      const detailsEl = document.getElementById('judge-details');
-      detailsEl.innerHTML = '';
-
-      ['utouto', 'suyasuya', 'gussuri'].forEach(k => {
-        const m = currentAlloc[k];
-        const ratio = calcRatio(m, totalMin);
-        document.getElementById(`alloc-val-${k}`).textContent = m;
-        document.getElementById(`alloc-pct-${k}`).textContent = formatPct(ratio);
-        document.getElementById(`alloc-range-${k}`).value = m;
-
-        const { borderlineRatio } = getTypeRanking(k);
-        const isPass = (m > 0) && (records.length < 10 || ratio >= borderlineRatio);
-        if (isPass) candidates.push(k);
-
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-white border border-sky-100';
-        row.innerHTML = `
-          <span class="font-bold ${meta[k].color}">${meta[k].label} (${formatPct(ratio)}%)</span>
-          ${isPass
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">候補IN</span>'
-            : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold">${m === 0 ? '0分(除外)' : 'ボーダー未満'}</span>`
-          }
-        `;
-        detailsEl.appendChild(row);
-      });
-
-      const box = document.getElementById('judgement-box');
-      const countEl = document.getElementById('judge-count');
-      const resEl = document.getElementById('judge-result');
-      const descEl = document.getElementById('judge-desc');
-
-      countEl.textContent = candidates.length;
-
-      if (candidates.length === 0) {
-        box.className = 'rounded-2xl p-6 text-center border-2 bg-white border-slate-200';
-        resEl.className = 'text-2xl sm:text-3xl font-extrabold my-2 text-slate-700';
-        resEl.textContent = 'とくちょうなし';
-        descEl.textContent = 'いずれのタイプも候補条件を満たしていません。';
-      } else if (candidates.length === 1) {
-        const k = candidates[0];
-        box.className = `rounded-2xl p-6 text-center border-2 ${meta[k].bg}`;
-        resEl.className = `text-2xl sm:text-3xl font-extrabold my-2 ${meta[k].color}`;
-        resEl.textContent = `${meta[k].label} 確定！`;
-        descEl.textContent = `候補が1つのため、${meta[k].label}タイプに確定します。`;
-      } else {
-        const names = candidates.map(k => meta[k].label).join(' ／ ');
-        box.className = 'rounded-2xl p-6 text-center border-2 bg-indigo-50 border-indigo-200';
-        resEl.className = 'text-xl sm:text-2xl font-extrabold my-2 text-indigo-800';
-        resEl.textContent = names;
-        descEl.textContent = `候補が${candidates.length}個あるため、該当タイプから均等ランダム抽選（推測）となります。`;
+function suggestSleepTime() {
+  const start = timeToMin(document.getElementById("plannedStart").value);
+  const duration = parseInt(document.getElementById("desiredDuration").value, 10);
+  const targetMST = timeToMin(document.getElementById("targetMST").value);
+  const resultDiv = document.getElementById("suggestionResult");
+  resultDiv.innerHTML = "";
+  if (start == null || isNaN(duration) || targetMST == null) {
+    resultDiv.innerText = "入力が不完全です。";
+    return;
+  }
+  const candidates = [];
+  for (let i = 0; i <= 300; i += 5) {
+    const s = (start + i) % 1440;
+    for (let d = duration; d >= 30; d -= 5) {
+      const e = (s + d) % 1440;
+      const mst = (s + d / 2) % 1440;
+      const diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
+      if (diff <= 30) {
+        candidates.push({ s, e, d, mst, diff, offset: i });
+        break;
       }
     }
-  </script>
+  }
+  if (!candidates.length) {
+    resultDiv.innerText = "適した時間帯が見つかりません。";
+    return;
+  }
+  candidates.sort((a, b) => a.offset - b.offset || b.d - a.d);
+  candidates.slice(0, 3).forEach(c => {
+    const div = document.createElement("div");
+    div.textContent = `${minToTime(c.s)}〜${minToTime(c.e)} (${c.d}分 MST:${minToTime(c.mst)})`;
+    resultDiv.appendChild(div);
+  });
+}
+
+function starSVG(count) {
+  let html = '<span class="star-group">';
+  for (let i = 1; i <= 3; i++) {
+    const fill = i <= count ? "#f59e0b" : "#cbd5e1";
+    html += `<svg width="24" height="24" viewBox="0 0 24 24" fill="${fill}"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+  }
+  return html + '</span>';
+}
+
+function evaluateAll() {
+  let count = 0;
+  const totals = [], msts = [], labelsUsed = [];
+  weekdays.forEach((day, i) => {
+    const s1 = timeToMin(document.getElementById(`${day}_s1`).value);
+    const w1 = timeToMin(document.getElementById(`${day}_w1`).value);
+    const s2 = timeToMin(document.getElementById(`${day}_s2`).value);
+    const w2 = timeToMin(document.getElementById(`${day}_w2`).value);
+    const d1 = s1 != null && w1 != null ? (w1 - s1 + 1440) % 1440 : 0;
+    const d2 = s2 != null && w2 != null ? (w2 - s2 + 1440) % 1440 : 0;
+    const total = d1 + d2;
+    const mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
+    const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0;
+    const score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
+    document.getElementById(`${day}_total`).innerText = total > 0 ? `${Math.floor(total/60)}h${total%60}m` : "--h--m";
+    document.getElementById(`${day}_mst`).innerText = mst != null ? minToTime(mst) : "--:--";
+    document.getElementById(`${day}_score1`).innerText = d1 > 0 ? `${score1}点` : "--点";
+    document.getElementById(`${day}_score2`).innerText = d2 > 0 ? `${score2}点` : "--点";
+    if (total > 0 && mst != null) {
+      count++;
+      totals.push(total);
+      msts.push(mst);
+      labelsUsed.push(dayLabels[i]);
+    }
+  });
+
+  const ctx = document.getElementById("mstChart").getContext("2d");
+  Chart.getChart("mstChart")?.destroy();
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labelsUsed,
+      datasets: [{ label: "MST", data: msts, backgroundColor: "#99ddff", borderColor: "#007acc", borderWidth: 1 }]
+    },
+    options: {
+      scales: {
+        y: { min: 0, max: 1440, ticks: { callback: v => minToTime(v) } }
+      }
+    }
+  });
+
+  if (count >= 3) {
+    const diffT = Math.max(...totals) - Math.min(...totals);
+    const diffM = Math.max(...msts) - Math.min(...msts);
+    const starT = diffT <= 120 ? 3 : diffT <= 180 ? 2 : 1;
+    const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : 1;
+    document.getElementById("weeklyStats").innerText =
+      `睡眠時間差: ${(diffT/60).toFixed(1)}h / MST差: ${(diffM/60).toFixed(1)}h`;
+    document.getElementById("starRatings").innerHTML =
+      `<span>合計時間: ${starSVG(starT)}</span><span>MST: ${starSVG(starM)}</span>`;
+  } else {
+    document.getElementById("weeklyStats").innerText = "";
+    document.getElementById("starRatings").innerHTML = "";
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[s]));
+}
+
+init();
+</script>
 </body>
 </html>
-```
