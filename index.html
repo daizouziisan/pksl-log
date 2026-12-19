@@ -288,13 +288,44 @@
     .star-group { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
     .slider-row {
       display: grid;
-      grid-template-columns: 82px 1fr 118px;
+      grid-template-columns: 82px 1fr 122px;
       gap: 0.5rem;
       align-items: center;
       margin: 0.55rem 0;
       font-size: 0.84rem;
       font-weight: 600;
     }
+    .slider-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+    .slider-ctrl input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1px solid #cfe2ff;
+      background: #eef5ff;
+      color: var(--primary-dark);
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+      padding: 0;
+    }
+    .step-btn:hover { background: #dceaff; }
+    .step-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .sim-result {
       background: linear-gradient(135deg, #f0f7ff, #ffffff);
       border: 2px solid var(--primary);
@@ -358,8 +389,8 @@
             <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:190px;" autocomplete="off"
               onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
           </label>
-          <button class="btn btn-sm" onclick="saveApiKey()">一時保存</button>
-          <button class="btn btn-danger btn-sm" onclick="clearApiKey()">破棄</button>
+          <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
+          <button class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
           <button class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
           <label style="font-size:0.8rem; font-weight:700;">モデル:
             <select id="modelSelect">
@@ -480,17 +511,29 @@
         <h3>リアルタイム判定テスト</h3>
         <div class="slider-row">
           <span><span class="badge bg-utouto">うとうと</span></span>
-          <input type="range" id="sl_u" min="0" max="510" value="100" oninput="onSliderInput('u')" />
+          <div class="slider-ctrl">
+            <button type="button" class="step-btn" aria-label="うとうとを1分減らす" onclick="stepSlider('u', -1)">−</button>
+            <input type="range" id="sl_u" min="0" max="510" value="100" oninput="onSliderInput('u')" />
+            <button type="button" class="step-btn" aria-label="うとうとを1分増やす" onclick="stepSlider('u', 1)">+</button>
+          </div>
           <span id="lbl_u">100分 (19.61%)</span>
         </div>
         <div class="slider-row">
           <span><span class="badge bg-suyasuya">すやすや</span></span>
-          <input type="range" id="sl_s" min="0" max="510" value="250" oninput="onSliderInput('s')" />
+          <div class="slider-ctrl">
+            <button type="button" class="step-btn" aria-label="すやすやを1分減らす" onclick="stepSlider('s', -1)">−</button>
+            <input type="range" id="sl_s" min="0" max="510" value="250" oninput="onSliderInput('s')" />
+            <button type="button" class="step-btn" aria-label="すやすやを1分増やす" onclick="stepSlider('s', 1)">+</button>
+          </div>
           <span id="lbl_s">250分 (49.02%)</span>
         </div>
         <div class="slider-row">
           <span><span class="badge bg-gussuri">ぐっすり</span></span>
-          <input type="range" id="sl_g" min="0" max="510" value="160" oninput="onSliderInput('g')" />
+          <div class="slider-ctrl">
+            <button type="button" class="step-btn" aria-label="ぐっすりを1分減らす" onclick="stepSlider('g', -1)">−</button>
+            <input type="range" id="sl_g" min="0" max="510" value="160" oninput="onSliderInput('g')" />
+            <button type="button" class="step-btn" aria-label="ぐっすりを1分増やす" onclick="stepSlider('g', 1)">+</button>
+          </div>
           <span id="lbl_g">160分 (31.37%)</span>
         </div>
         <div class="note" id="simSumNote">合計: 510 / 510分</div>
@@ -930,7 +973,7 @@ function normalizeAndDedupeRecords(list) {
 async function handleFiles(files) {
   const apiKey = getActiveApiKey();
   const cropMode = document.getElementById("cropModeSelect").value;
-  if (!apiKey) { alert("先にGemini APIキーを入力・一時保存してください。"); return; }
+  if (!apiKey) { alert("先にGemini APIキーを入力・保存してください。"); return; }
   await detectAvailableModels();
   const model = document.getElementById("modelSelect").value;
 
@@ -1253,6 +1296,13 @@ function syncSliderMax(totalMin) {
     });
   }
   keys.forEach(k => { document.getElementById("sl_" + k).value = vals[k]; });
+}
+function stepSlider(key, delta) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  const el = document.getElementById("sl_" + key);
+  const next = Math.min(totalMin, Math.max(0, (+el.value || 0) + delta));
+  el.value = next;
+  onSliderInput(key);
 }
 function onSliderInput(changedKey) {
   const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
