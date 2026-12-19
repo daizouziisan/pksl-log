@@ -1,250 +1,81 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <head>
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./favicon.png">
-</head>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>睡眠記録</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon.png" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
       --bg-grad: linear-gradient(180deg, #e8f3ff 0%, #f4f7fb 240px, #f4f7fb 100%);
-      --card: #ffffff;
-      --card-sub: #f8fbff;
-      --primary: #2d8cff;
-      --primary-dark: #1971d8;
-      --accent: #ffcc29;
-      --accent-soft: #fff6d6;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e1e8f2;
+      --card: #fff; --card-sub: #f8fbff; --primary: #2d8cff; --primary-dark: #1971d8;
+      --accent-soft: #fff6d6; --text: #1f2937; --muted: #6b7280; --border: #e1e8f2;
       --shadow: 0 4px 14px rgba(30, 64, 120, 0.06);
-      --utouto: #f59e0b;
-      --suyasuya: #38bdf8;
-      --gussuri: #2c4a9e;
-      --tokucho: #64748b;
-      --danger: #ef4444;
-      --ok: #22c55e;
+      --utouto: #f59e0b; --suyasuya: #38bdf8; --gussuri: #2c4a9e; --tokucho: #64748b;
+      --danger: #ef4444; --ok: #22c55e;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-      background: var(--bg-grad);
-      color: var(--text);
-      padding-bottom: 3rem;
-      min-height: 100vh;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--bg-grad); color: var(--text); padding-bottom: 3rem; min-height: 100vh;
     }
     header {
-      background: #ffffff;
-      border-bottom: 2px solid var(--border);
-      padding: 0.9rem 1rem;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(30, 64, 120, 0.05);
+      background: #fff; border-bottom: 2px solid var(--border); padding: 0.9rem 1rem;
+      text-align: center; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(30, 64, 120, 0.05);
     }
     header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      letter-spacing: 0.02em;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
+      margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--primary-dark);
+      display: inline-flex; align-items: center; gap: 0.45rem;
     }
-    .masterball-icon {
-      width: 24px;
-      height: 24px;
-      display: inline-block;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-    .tabs {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin: 1rem auto 0.9rem;
-      max-width: 960px;
-      padding: 0 0.75rem;
-    }
+    .masterball-icon { width: 24px; height: 24px; flex-shrink: 0; }
+    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin: 1rem auto 0.9rem; max-width: 960px; padding: 0 0.75rem; }
     .tab-btn {
-      background: #ffffff;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      background: #fff; color: var(--muted); border: 1px solid var(--border); padding: 0.5rem 0.95rem;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
     .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 3px 8px rgba(45, 140, 255, 0.28);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 8px rgba(45, 140, 255, 0.28); }
     .container { max-width: 960px; margin: 0 auto; padding: 0 0.75rem; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 1.1rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-    .card h2, .card h3 {
-      margin: 0 0 0.8rem;
-      color: #1e3a5f;
-      font-size: 1rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-    .card h2::before {
-      content: "";
-      display: inline-block;
-      width: 5px;
-      height: 1.05em;
-      background: var(--primary);
-      border-radius: 4px;
-    }
+    .card { background: var(--card); border-radius: 16px; padding: 1.1rem; margin-bottom: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .card h2, .card h3 { margin: 0 0 0.8rem; color: #1e3a5f; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+    .card h2::before { content: ""; width: 5px; height: 1.05em; background: var(--primary); border-radius: 4px; }
     .btn {
-      background: #eef5ff;
-      color: var(--primary-dark);
-      border: 1px solid #cfe2ff;
-      padding: 0.48rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      background: #eef5ff; color: var(--primary-dark); border: 1px solid #cfe2ff; padding: 0.48rem 0.95rem;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s;
     }
     .btn:hover { background: #dceaff; }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 2px 6px rgba(45, 140, 255, 0.25);
-    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(45, 140, 255, 0.25); }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
     .btn-danger:hover { background: #fecaca; }
     .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .btn-ok:hover { filter: brightness(0.95); }
     .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.74rem; }
-    input, select {
-      padding: 0.4rem 0.55rem;
-      border: 1px solid #cfd8e3;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    input:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(45, 140, 255, 0.15);
-    }
+    input, select { padding: 0.4rem 0.55rem; border: 1px solid #cfd8e3; border-radius: 10px; font-size: 0.84rem; background: #fff; color: var(--text); outline: none; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(45, 140, 255, 0.15); }
     .dropzone {
-      border: 2px dashed #93c5fd;
-      border-radius: 14px;
-      padding: 1.4rem 1rem;
-      text-align: center;
-      background: var(--card-sub);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-weight: 700;
-      color: #1e40af;
+      border: 2px dashed #93c5fd; border-radius: 14px; padding: 1.4rem 1rem; text-align: center;
+      background: var(--card-sub); cursor: pointer; font-weight: 700; color: #1e40af; transition: 0.15s;
     }
     .dropzone.dragover, .dropzone:hover { background: #ebf4ff; border-color: var(--primary); }
-    .progress-wrap {
-      width: 100%;
-      background: #e2ecf8;
-      border-radius: 999px;
-      height: 10px;
-      overflow: hidden;
-      margin: 0.5rem 0;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), #60a5fa);
-      transition: width 0.2s;
-    }
-    .scan-card {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.8rem;
-      margin-top: 0.65rem;
-    }
-    .scan-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-      gap: 0.55rem;
-      align-items: end;
-    }
-    .manual-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.55rem;
-      align-items: end;
-    }
-    .scan-grid label, .manual-grid label {
-      display: flex;
-      flex-direction: column;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      gap: 0.25rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1.2;
-    }
+    .progress-wrap { width: 100%; background: #e2ecf8; border-radius: 999px; height: 10px; overflow: hidden; margin: 0.5rem 0; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #60a5fa); transition: width 0.2s; }
+    .scan-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem; margin-top: 0.65rem; }
+    .scan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.55rem; align-items: end; }
+    .manual-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; align-items: end; }
+    .scan-grid label, .manual-grid label { display: flex; flex-direction: column; font-size: 0.74rem; font-weight: 700; color: var(--muted); gap: 0.25rem; }
+    .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #fff; line-height: 1.2; }
     .bg-utouto { background: var(--utouto); }
     .bg-suyasuya { background: var(--suyasuya); color: #083344; }
     .bg-gussuri { background: var(--gussuri); }
     .bg-tokucho { background: var(--tokucho); }
     .bg-ok { background: var(--ok); }
     .bg-danger { background: var(--danger); }
-    .rank-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 0.9rem;
-    }
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 0.8rem;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
+    .rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem; text-align: center; }
     th { background: #f0f6ff; color: #1e3a5f; font-weight: 700; font-size: 0.76rem; }
     tr:last-child td { border-bottom: none; }
@@ -252,120 +83,31 @@
     .scroll-x { overflow-x: auto; }
     .header-form { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
     .header-form label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 700; color: #334155; }
-    .day-block {
-      margin: 0.7rem auto;
-      background: var(--card-sub);
-      padding: 0.85rem;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      max-width: 500px;
-      text-align: center;
-    }
-    .day-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 0.45rem;
-      color: var(--primary-dark);
-      background: #e8f3ff;
-      display: inline-block;
-      padding: 0.15rem 0.9rem;
-      border-radius: 999px;
-    }
-    .table-grid {
-      display: grid;
-      grid-template-columns: 1fr 0.22fr 1fr 0.65fr 0.85fr 0.75fr;
-      align-items: center;
-      text-align: center;
-      font-size: 0.78rem;
-      margin-bottom: 0.28rem;
-      gap: 0.25rem;
-    }
+    .day-block { margin: 0.7rem auto; background: var(--card-sub); padding: 0.85rem; border-radius: 14px; border: 1px solid var(--border); max-width: 500px; text-align: center; }
+    .day-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.45rem; color: var(--primary-dark); background: #e8f3ff; display: inline-block; padding: 0.15rem 0.9rem; border-radius: 999px; }
+    .table-grid { display: grid; grid-template-columns: 1fr 0.22fr 1fr 0.65fr 0.85fr 0.75fr; align-items: center; font-size: 0.78rem; margin-bottom: 0.28rem; gap: 0.25rem; }
     .table-grid input[type="time"] { width: 100%; padding: 0.25rem 0.3rem; font-size: 0.78rem; }
-    .stars {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      margin-top: 0.85rem;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
+    .stars { display: flex; justify-content: center; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.85rem; font-weight: 700; font-size: 0.9rem; }
     .star-group { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
-    .slider-row {
-      display: grid;
-      grid-template-columns: 82px 1fr 122px;
-      gap: 0.5rem;
-      align-items: center;
-      margin: 0.55rem 0;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .slider-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      min-width: 0;
-    }
-    .slider-ctrl input[type="range"] {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-    }
+    .slider-row { display: grid; grid-template-columns: 82px 1fr 122px; gap: 0.5rem; align-items: center; margin: 0.55rem 0; font-size: 0.84rem; font-weight: 600; }
+    .slider-ctrl { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+    .slider-ctrl input[type="range"] { flex: 1; min-width: 0; margin: 0; }
     .step-btn {
-      width: 30px;
-      height: 30px;
-      flex-shrink: 0;
-      border-radius: 999px;
-      border: 1px solid #cfe2ff;
-      background: #eef5ff;
-      color: var(--primary-dark);
-      font-size: 1rem;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s ease;
-      padding: 0;
+      width: 30px; height: 30px; flex-shrink: 0; border-radius: 999px; border: 1px solid #cfe2ff;
+      background: #eef5ff; color: var(--primary-dark); font-size: 1rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
     }
     .step-btn:hover { background: #dceaff; }
     .step-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .sim-result {
-      background: linear-gradient(135deg, #f0f7ff, #ffffff);
-      border: 2px solid var(--primary);
-      border-radius: 14px;
-      padding: 0.9rem;
-      text-align: center;
-      margin-top: 0.85rem;
-    }
+    .sim-result { background: linear-gradient(135deg, #f0f7ff, #fff); border: 2px solid var(--primary); border-radius: 14px; padding: 0.9rem; text-align: center; margin-top: 0.85rem; }
     .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .api-key-actions {
-      display: inline-flex;
-      gap: 0.4rem;
-      flex-wrap: nowrap;
-      align-items: center;
-    }
-    .note { font-size: 0.76rem; color: var(--muted); font-weight: 400; }
+    .api-key-actions { display: inline-flex; gap: 0.4rem; flex-wrap: nowrap; align-items: center; }
+    .note { font-size: 0.76rem; color: var(--muted); }
     canvas#rhythmChart {
-      width: 100%;
-      max-width: 760px;
-      height: 360px;
-      margin: 0.85rem auto;
-      display: block;
-      background: #2b7de9;
-      border: 2px solid #1e63c4;
-      border-radius: 14px;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+      width: 100%; max-width: 760px; height: 360px; margin: 0.85rem auto; display: block;
+      background: #2b7de9; border: 2px solid #1e63c4; border-radius: 14px;
     }
-    .api-bar {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.6rem 0.75rem;
-      margin-bottom: 0.75rem;
-    }
+    .api-bar { background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; }
   </style>
 </head>
 <body>
@@ -373,13 +115,11 @@
     <h1>
       睡眠記録
       <svg class="masterball-icon" viewBox="0 0 64 64" aria-label="マスターボール">
-        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+        <circle cx="32" cy="32" r="29" fill="#fff" stroke="#1e293b" stroke-width="4" />
         <path d="M3 32 A29 29 0 0 1 61 32 Z" fill="#7e22ce" />
-        <circle cx="17" cy="18" r="5" fill="#ec4899" />
-        <circle cx="47" cy="18" r="5" fill="#ec4899" />
+        <circle cx="17" cy="18" r="5" fill="#ec4899" /><circle cx="47" cy="18" r="5" fill="#ec4899" />
         <rect x="3" y="29" width="58" height="6" fill="#1e293b" />
-        <circle cx="32" cy="32" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
-        <circle cx="32" cy="32" r="4.5" fill="#cbd5e1" />
+        <circle cx="32" cy="32" r="10" fill="#fff" stroke="#1e293b" stroke-width="4" /><circle cx="32" cy="32" r="4.5" fill="#cbd5e1" />
       </svg>
     </h1>
   </header>
@@ -392,27 +132,25 @@
   </nav>
 
   <div class="container">
-    <!-- 1. スクショ管理 -->
     <section id="tab-scan" class="panel active">
       <div class="card">
         <h2>スクショスキャン（Gemini API）</h2>
         <div class="api-bar row-actions">
-          <label style="font-size:0.8rem; font-weight:700;">APIキー（タブ内保持）:
-            <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:190px;" autocomplete="off"
-              onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
+          <label style="font-size:0.8rem;font-weight:700;">APIキー（タブ内保持）:
+            <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:190px;" autocomplete="off" onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
           </label>
           <div class="api-key-actions">
             <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
             <button class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
             <button class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
           </div>
-          <label style="font-size:0.8rem; font-weight:700;">モデル:
+          <label style="font-size:0.8rem;font-weight:700;">モデル:
             <select id="modelSelect">
               <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
               <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </label>
-          <label style="font-size:0.8rem; font-weight:700;">読取領域:
+          <label style="font-size:0.8rem;font-weight:700;">読取領域:
             <select id="cropModeSelect">
               <option value="crop" selected>要所切り抜き</option>
               <option value="full">全体解析</option>
@@ -427,12 +165,12 @@
           <input type="file" id="fileInput" accept="image/*" multiple hidden />
         </div>
 
-        <div id="scanProgressWrap" style="display:none; margin-top:0.65rem;">
+        <div id="scanProgressWrap" style="display:none;margin-top:0.65rem;">
           <div id="scanStatus" class="note">準備中...</div>
           <div class="progress-wrap"><div id="scanProgressBar" class="progress-bar"></div></div>
         </div>
 
-        <div id="scanQueueActions" style="display:none; margin-top:0.65rem;" class="row-actions">
+        <div id="scanQueueActions" style="display:none;margin-top:0.65rem;" class="row-actions">
           <button class="btn btn-ok" onclick="commitAllScanned()">登録</button>
           <button class="btn btn-danger btn-sm" onclick="clearScanQueue()">クリア</button>
         </div>
@@ -445,12 +183,12 @@
           <label>日付<input type="date" id="m_date" /></label>
           <label>就寝時刻<input type="time" id="m_start" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
           <label>起床時刻<input type="time" id="m_end" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
-          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
-          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
-          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
-          <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" placeholder="" /></label>
-          <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" placeholder="" /></label>
-          <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" placeholder="" /></label>
+          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" /></label>
+          <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" /></label>
+          <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" /></label>
           <label>睡眠タイプ
             <select id="m_result">
               <option value="とくちょうなし">とくちょうなし</option>
@@ -467,7 +205,7 @@
       </div>
 
       <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:0.6rem;">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:0.6rem;">
           <h2 style="margin:0;">保存済みデータ（<span id="recordCount">0</span> / 29件）</h2>
           <div class="row-actions">
             <button class="btn btn-sm" onclick="exportJSON()">JSON出力</button>
@@ -478,84 +216,37 @@
         </div>
         <div class="scroll-x">
           <table>
-            <thead>
-              <tr>
-                <th>日付</th>
-                <th>就寝〜起床</th>
-                <th>合計</th>
-                <th>うとうと</th>
-                <th>すやすや</th>
-                <th>ぐっすり</th>
-                <th>結果</th>
-                <th>操作</th>
-              </tr>
-            </thead>
+            <thead><tr><th>日付</th><th>就寝〜起床</th><th>合計</th><th>うとうと</th><th>すやすや</th><th>ぐっすり</th><th>結果</th><th>操作</th></tr></thead>
             <tbody id="recordsTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 2. 上位10位ランキング -->
     <section id="tab-rank" class="panel">
       <div class="card">
         <h2>3タイプ独立・上位10位ランキング</h2>
-        <p class="note" style="margin-top:0;">
-          過去最大29件を参照し、0分は候補外とします。割合は小数点第2位まで算出し、10位と同率の値も候補に入ります。
-        </p>
+        <p class="note" style="margin-top:0;">過去最大29件を参照し、0分は候補外とします。割合は小数点第2位まで算出し、10位と同率の値も候補に入ります。</p>
         <div id="borderSummary" class="row-actions" style="margin-bottom:0.85rem;"></div>
         <div class="rank-grid" id="rankGrid"></div>
       </div>
     </section>
 
-    <!-- 3. スコア＆判定シミュレーター -->
     <section id="tab-sim" class="panel">
       <div class="card">
         <h2>目標スコア＆タイプ判定シミュレーター</h2>
         <div class="scan-grid" style="margin-bottom:0.8rem;">
-          <label>目標スコア（1〜100点）
-            <input type="number" id="simScore" min="1" max="100" value="100" oninput="updateSimulator()" />
-          </label>
-          <label>必要合計時間（分）
-            <input type="number" id="simTotalMin" min="1" max="1440" value="510" oninput="onSimTotalMinChange()" />
-          </label>
+          <label>目標スコア（1〜100点）<input type="number" id="simScore" min="1" max="100" value="100" oninput="updateSimulator()" /></label>
+          <label>必要合計時間（分）<input type="number" id="simTotalMin" min="1" max="1440" value="510" oninput="onSimTotalMinChange()" /></label>
         </div>
         <div id="simThresholdBox" class="scroll-x" style="margin-bottom:0.85rem;"></div>
-
         <h3>判定テスト</h3>
-        <div class="slider-row">
-          <span><span class="badge bg-utouto">うとうと</span></span>
-          <div class="slider-ctrl">
-            <button type="button" class="step-btn" aria-label="うとうとを1分減らす" onclick="stepSlider('u', -1)">−</button>
-            <input type="range" id="sl_u" min="0" max="510" value="100" oninput="onSliderInput('u')" />
-            <button type="button" class="step-btn" aria-label="うとうとを1分増やす" onclick="stepSlider('u', 1)">+</button>
-          </div>
-          <span id="lbl_u">100分 (19.61%)</span>
-        </div>
-        <div class="slider-row">
-          <span><span class="badge bg-suyasuya">すやすや</span></span>
-          <div class="slider-ctrl">
-            <button type="button" class="step-btn" aria-label="すやすやを1分減らす" onclick="stepSlider('s', -1)">−</button>
-            <input type="range" id="sl_s" min="0" max="510" value="250" oninput="onSliderInput('s')" />
-            <button type="button" class="step-btn" aria-label="すやすやを1分増やす" onclick="stepSlider('s', 1)">+</button>
-          </div>
-          <span id="lbl_s">250分 (49.02%)</span>
-        </div>
-        <div class="slider-row">
-          <span><span class="badge bg-gussuri">ぐっすり</span></span>
-          <div class="slider-ctrl">
-            <button type="button" class="step-btn" aria-label="ぐっすりを1分減らす" onclick="stepSlider('g', -1)">−</button>
-            <input type="range" id="sl_g" min="0" max="510" value="160" oninput="onSliderInput('g')" />
-            <button type="button" class="step-btn" aria-label="ぐっすりを1分増やす" onclick="stepSlider('g', 1)">+</button>
-          </div>
-          <span id="lbl_g">160分 (31.37%)</span>
-        </div>
+        <div id="sliderRows"></div>
         <div class="note" id="simSumNote">合計: 510 / 510分</div>
         <div id="simResult" class="sim-result"></div>
       </div>
     </section>
 
-    <!-- 4. 週間MST・スケジュール -->
     <section id="tab-week" class="panel">
       <div class="card">
         <h2>睡眠スケジュール提案</h2>
@@ -564,23 +255,21 @@
           <label>希望睡眠時間(分):<input type="number" id="desiredDuration" min="0" max="1440" step="1" style="width:90px;" /></label>
           <label>目標MST:<input type="time" id="targetMST" /></label>
           <button class="btn btn-primary" onclick="suggestSleepTime()">提案</button>
-          <div id="suggestionResult" style="font-size:0.86rem; font-weight:700; color:var(--primary-dark);"></div>
+          <div id="suggestionResult" style="font-size:0.86rem;font-weight:700;color:var(--primary-dark);"></div>
         </div>
       </div>
-
       <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:0.5rem;">
           <h2 style="margin:0;">週間スケジュール</h2>
-          <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">消去</button>
+          <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">クリア</button>
         </div>
         <div id="weekRangeLabel" class="note" style="margin-bottom:0.4rem;"></div>
         <div id="daysContainer"></div>
       </div>
-
       <div class="card" style="text-align:center;">
         <h2>睡眠リズム（1週間のまとめグラフ）</h2>
         <button class="btn btn-primary" onclick="evaluateAll()">週の評価</button>
-        <div id="weeklyStats" style="margin-top:0.6rem; font-weight:700; color:#1e3a5f;"></div>
+        <div id="weeklyStats" style="margin-top:0.6rem;font-weight:700;color:#1e3a5f;"></div>
         <canvas id="rhythmChart" width="760" height="360"></canvas>
         <div class="stars" id="starRatings"></div>
       </div>
@@ -594,58 +283,64 @@ const API_KEY_SESSION = "gemini_api_key_session_v1";
 const MAX_RECORDS = 29;
 const weekdays = ["mon","tue","wed","thu","fri","sat","sun"];
 const dayLabels = ["月","火","水","木","金","土","日"];
-const ALLOWED_RESULT_TYPES = new Set(["うとうと","すやすや","ぐっすり","とくちょうなし"]);
-const MODEL_PRIORITY = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-1.5-flash",
-  "gemini-1.5-flash-8b"
+const TYPES = [
+  { key: "u", name: "うとうと", cls: "bg-utouto" },
+  { key: "s", name: "すやすや", cls: "bg-suyasuya" },
+  { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
 ];
+const ALLOWED_RESULT_TYPES = new Set(["うとうと","すやすや","ぐっすり","とくちょうなし"]);
+const MODEL_PRIORITY = ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash","gemini-2.0-flash-lite","gemini-1.5-flash","gemini-1.5-flash-8b"];
 
 const appState = {
-  records: [],
-  scanQueue: [],
-  seenFiles: new Set(),
-  manualAutoTotal: 0,
-  apiKeyMemory: "",
-  availableModels: [...MODEL_PRIORITY.slice(0, 2)],
-  lastCheckedKey: "",
-  detectingModels: false
+  records: [], scanQueue: [], seenFiles: new Set(), manualAutoTotal: 0,
+  apiKeyMemory: "", availableModels: MODEL_PRIORITY.slice(0, 2), lastCheckedKey: "", detectingModels: false
 };
 
-function safeStorageGet(storage, key) {
-  try { return storage.getItem(key); } catch { return null; }
+const storageGet = (s, k) => { try { return s.getItem(k); } catch { return null; } };
+const storageRemove = (s, k) => { try { s.removeItem(k); } catch {} };
+function storageSet(s, k, v) {
+  try { s.setItem(k, v); return true; }
+  catch (e) { alert("ストレージ保存に失敗しました（容量不足または制限モードの可能性があります）: " + e.message); return false; }
 }
-function safeStorageSet(storage, key, val) {
-  try {
-    storage.setItem(key, val);
-    return true;
-  } catch (err) {
-    alert("ストレージ保存に失敗しました（容量不足または制限モードの可能性があります）: " + err.message);
-    return false;
-  }
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+const ratio = (min, total) => total > 0 ? (min / total) * 100 : 0;
+const sanitizeDate = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
+const clampNonNegInt = (v, max = 1440) => Number.isFinite(+v) ? Math.min(max, Math.max(0, Math.round(+v))) : 0;
+const makeId = () => crypto?.randomUUID?.() || ("id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9));
+
+function timeToMin(t) {
+  if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
+  const [h, m] = t.split(":").map(Number);
+  return h >= 0 && h <= 23 && m >= 0 && m <= 59 ? h * 60 + m : null;
 }
-function safeStorageRemove(storage, key) {
-  try { storage.removeItem(key); } catch {}
+const minToTime = min => `${Math.floor(((min % 1440) + 1440) % 1440 / 60).toString().padStart(2,"0")}:${Math.floor(((min % 1440) + 1440) % 1440 % 60).toString().padStart(2,"0")}`;
+const sanitizeTime = t => timeToMin(t) !== null ? t : "";
+
+function buildSliderRows() {
+  const defaults = { u: 100, s: 250, g: 160 };
+  document.getElementById("sliderRows").innerHTML = TYPES.map(t => `
+    <div class="slider-row">
+      <span><span class="badge ${t.cls}">${t.name}</span></span>
+      <div class="slider-ctrl">
+        <button type="button" class="step-btn" aria-label="${t.name}を1分減らす" onclick="stepSlider('${t.key}',-1)">−</button>
+        <input type="range" id="sl_${t.key}" min="0" max="510" value="${defaults[t.key]}" oninput="onSliderInput('${t.key}')" />
+        <button type="button" class="step-btn" aria-label="${t.name}を1分増やす" onclick="stepSlider('${t.key}',1)">+</button>
+      </div>
+      <span id="lbl_${t.key}">0分 (0.00%)</span>
+    </div>`).join("");
 }
 
 function init() {
-  safeStorageRemove(localStorage, "gemini_api_key_v1");
-  const sessKey = safeStorageGet(sessionStorage, API_KEY_SESSION) || "";
+  storageRemove(localStorage, "gemini_api_key_v1");
+  const sessKey = storageGet(sessionStorage, API_KEY_SESSION) || "";
   appState.apiKeyMemory = sessKey;
   document.getElementById("apiKeyInput").value = sessKey;
 
-  const raw = safeStorageGet(localStorage, STORAGE_KEY);
   let parsed = [];
-  if (raw) {
-    try {
-      const tmp = JSON.parse(raw);
-      if (Array.isArray(tmp)) parsed = tmp;
-    } catch {}
-  }
+  try { const tmp = JSON.parse(storageGet(localStorage, STORAGE_KEY) || "[]"); if (Array.isArray(tmp)) parsed = tmp; } catch {}
   appState.records = normalizeAndDedupeRecords(parsed);
+
+  buildSliderRows();
   buildWeekUI();
   syncWeekFromLatestRecords(true);
   setupTabs();
@@ -656,119 +351,82 @@ function init() {
   if (sessKey) detectAvailableModels(true);
 }
 
-function getActiveApiKey() {
-  const inputVal = document.getElementById("apiKeyInput").value.trim();
-  return inputVal || appState.apiKeyMemory;
-}
+const getActiveApiKey = () => document.getElementById("apiKeyInput").value.trim() || appState.apiKeyMemory;
 
 function saveApiKey() {
   const k = document.getElementById("apiKeyInput").value.trim();
   appState.apiKeyMemory = k;
-  if (!k) {
-    safeStorageRemove(sessionStorage, API_KEY_SESSION);
-    alert("APIキーをクリアしました。");
-    return;
-  }
-  if (safeStorageSet(sessionStorage, API_KEY_SESSION, k)) {
-    detectAvailableModels(true);
-  }
+  if (!k) { storageRemove(sessionStorage, API_KEY_SESSION); alert("APIキーをクリアしました。"); return; }
+  if (storageSet(sessionStorage, API_KEY_SESSION, k)) detectAvailableModels(true);
 }
 
 function clearApiKey() {
-  appState.apiKeyMemory = "";
-  appState.lastCheckedKey = "";
+  appState.apiKeyMemory = appState.lastCheckedKey = "";
   document.getElementById("apiKeyInput").value = "";
-  safeStorageRemove(sessionStorage, API_KEY_SESSION);
+  storageRemove(sessionStorage, API_KEY_SESSION);
   setModelSelectOptions(MODEL_PRIORITY.slice(0, 2), "gemini-2.5-flash");
   document.getElementById("modelDetectStatus").textContent = "APIキー入力後に利用可能なAIを自動判定します。";
 }
 
 function rankModelId(id) {
-  const idx = MODEL_PRIORITY.indexOf(id);
-  if (idx !== -1) return idx;
-  if (id.includes("2.5") && id.includes("flash") && !id.includes("lite")) return 100;
-  if (id.includes("2.5") && id.includes("flash")) return 101;
-  if (id.includes("flash")) return 102;
-  if (id.includes("pro")) return 103;
-  return 200;
+  const i = MODEL_PRIORITY.indexOf(id);
+  if (i !== -1) return i;
+  if (id.includes("2.5") && id.includes("flash")) return id.includes("lite") ? 101 : 100;
+  return id.includes("flash") ? 102 : id.includes("pro") ? 103 : 200;
 }
 
 function setModelSelectOptions(models, selectedId) {
-  const select = document.getElementById("modelSelect");
-  const list = Array.from(new Set(models.filter(Boolean)));
+  const sel = document.getElementById("modelSelect");
+  const list = [...new Set(models.filter(Boolean))];
   if (!list.length) list.push("gemini-2.5-flash");
-  select.innerHTML = list.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-  select.value = list.includes(selectedId) ? selectedId : list[0];
+  sel.innerHTML = list.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+  sel.value = list.includes(selectedId) ? selectedId : list[0];
 }
 
 async function detectAvailableModels(force = false) {
   const apiKey = getActiveApiKey();
   const statusEl = document.getElementById("modelDetectStatus");
-  if (!apiKey) {
-    statusEl.textContent = "APIキー入力後に利用可能なAIを自動判定します。";
-    return;
-  }
-  if (appState.detectingModels) return;
-  if (!force && appState.lastCheckedKey === apiKey) return;
+  if (!apiKey) { statusEl.textContent = "APIキー入力後に利用可能なAIを自動判定します。"; return; }
+  if (appState.detectingModels || (!force && appState.lastCheckedKey === apiKey)) return;
 
   appState.detectingModels = true;
   statusEl.textContent = "APIキーから利用可能なAIを判定中...";
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url);
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const models = (Array.isArray(data?.models) ? data.models : [])
-      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+    const models = (data?.models || [])
+      .filter(m => m.supportedGenerationMethods?.includes("generateContent"))
       .map(m => String(m.name || "").replace(/^models\//, ""))
       .filter(id => /^gemini-/i.test(id) && !/embedding|imagen|veo|aqa|tts/i.test(id))
       .sort((a, b) => rankModelId(a) - rankModelId(b) || a.localeCompare(b));
-
     if (!models.length) throw new Error("利用可能なGeminiモデルが見つかりません");
-
     appState.availableModels = models;
     appState.lastCheckedKey = apiKey;
-    const bestModel = models[0];
-    setModelSelectOptions(models, bestModel);
-    statusEl.textContent = `自動選択: ${bestModel}（利用可能 ${models.length} 件）`;
-  } catch (err) {
-    appState.availableModels = [...MODEL_PRIORITY.slice(0, 2)];
+    setModelSelectOptions(models, models[0]);
+    statusEl.textContent = `自動選択: ${models[0]}（利用可能 ${models.length} 件）`;
+  } catch (e) {
+    appState.availableModels = MODEL_PRIORITY.slice(0, 2);
     setModelSelectOptions(appState.availableModels, "gemini-2.5-flash");
-    statusEl.textContent = `自動判定に失敗したため既定モデルを使用します（${err.message}）`;
-  } finally {
-    appState.detectingModels = false;
-  }
+    statusEl.textContent = `自動判定に失敗したため既定モデルを使用します（${e.message}）`;
+  } finally { appState.detectingModels = false; }
 }
 
 function setupTabs() {
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      if (btn.dataset.tab === "week") {
-        syncWeekFromLatestRecords(true);
-        evaluateAll();
-      }
-    });
-  });
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn,.panel").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "week") { syncWeekFromLatestRecords(true); evaluateAll(); }
+  }));
 }
 
 function setupDropzone() {
-  const dz = document.getElementById("dropzone");
-  const fi = document.getElementById("fileInput");
+  const dz = document.getElementById("dropzone"), fi = document.getElementById("fileInput");
   dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
   dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-  dz.addEventListener("drop", e => {
-    e.preventDefault();
-    dz.classList.remove("dragover");
-    if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
-  });
-  fi.addEventListener("change", e => {
-    if (e.target.files?.length) handleFiles(Array.from(e.target.files));
-    fi.value = "";
-  });
+  dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer.files?.length) handleFiles([...e.dataTransfer.files]); });
+  fi.addEventListener("change", e => { if (e.target.files?.length) handleFiles([...e.target.files]); fi.value = ""; });
 }
 
 function resizeImageToBase64(file, cropMode = "crop", maxSide = 960) {
@@ -782,29 +440,19 @@ function resizeImageToBase64(file, cropMode = "crop", maxSide = 960) {
         const { width: w, height: h } = img;
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
-
         if (cropMode === "full") {
-          const scale = Math.min(1, maxSide / Math.max(w, h));
-          canvas.width = Math.max(1, Math.round(w * scale));
-          canvas.height = Math.max(1, Math.round(h * scale));
+          const s = Math.min(1, maxSide / Math.max(w, h));
+          canvas.width = Math.max(1, Math.round(w * s)); canvas.height = Math.max(1, Math.round(h * s));
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         } else {
-          const topH = Math.round(h * 0.16);
-          const midY = Math.round(h * 0.40);
-          const midH = Math.round(h * 0.32);
-          const gap = Math.round(h * 0.02);
-          const cropH = topH + gap + midH;
-          const scale = Math.min(1, maxSide / Math.max(w, cropH));
-          canvas.width = Math.max(1, Math.round(w * scale));
-          canvas.height = Math.max(1, Math.round(cropH * scale));
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, w, topH, 0, 0, w * scale, topH * scale);
-          ctx.drawImage(img, 0, midY, w, midH, 0, (topH + gap) * scale, w * scale, midH * scale);
+          const topH = Math.round(h * 0.16), midY = Math.round(h * 0.40), midH = Math.round(h * 0.32), gap = Math.round(h * 0.02);
+          const s = Math.min(1, maxSide / Math.max(w, topH + gap + midH));
+          canvas.width = Math.max(1, Math.round(w * s)); canvas.height = Math.max(1, Math.round((topH + gap + midH) * s));
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, w, topH, 0, 0, w * s, topH * s);
+          ctx.drawImage(img, 0, midY, w, midH, 0, (topH + gap) * s, w * s, midH * s);
         }
-
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+        resolve({ base64: canvas.toDataURL("image/jpeg", 0.78).split(",")[1], mimeType: "image/jpeg" });
       };
       img.src = ev.target.result;
     };
@@ -820,47 +468,28 @@ function extractJsonObject(text) {
   throw new Error("JSONの抽出に失敗しました");
 }
 
-function makeId() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
-}
-
 async function callGeminiOCR(apiKey, model, base64, mimeType, retries = 2) {
-  const candidates = Array.from(new Set([model, ...appState.availableModels, ...MODEL_PRIORITY.slice(0, 2)])).filter(Boolean);
-  const prompt = `あなたはPokémon Sleepの睡眠リサーチ詳細画面のスクリーンショット解析器です。
-画像から以下の項目を読み取り、必ずJSONオブジェクトのみを返してください。
-{
-  "date": "YYYY-MM-DD",
-  "start": "HH:MM",
-  "end": "HH:MM",
-  "totalMinutes": 合計睡眠分数,
-  "utoutoPct": うとうとの整数パーセント,
-  "suyasuyaPct": すやすやの整数パーセント,
-  "gussuriPct": ぐっすりの整数パーセント,
-  "resultType": "うとうと" | "すやすや" | "ぐっすり" | "とくちょうなし"
-}`;
-  const body = {
-    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
-    generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
-  };
+  const candidates = [...new Set([model, ...appState.availableModels, ...MODEL_PRIORITY.slice(0, 2)])].filter(Boolean);
+  const prompt = `あなたはPokémon Sleepの睡眠リサーチ詳細画面のスクリーンショット解析器です。画像から以下を読み取りJSONのみ返してください。
+{"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","totalMinutes":0,"utoutoPct":0,"suyasuyaPct":0,"gussuriPct":0,"resultType":"うとうと|すやすや|ぐっすり|とくちょうなし"}`;
+  const body = { contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } };
   let lastErr;
   for (const activeModel of candidates) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    for (let attempt = 0; attempt <= retries; attempt++) {
+    for (let a = 0; a <= retries; a++) {
       try {
         const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 180)}`);
-        const data = await res.json();
-        const parsed = extractJsonObject(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
+        const parsed = extractJsonObject((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "");
         if (activeModel !== model) {
           setModelSelectOptions(appState.availableModels.includes(activeModel) ? appState.availableModels : [activeModel, ...appState.availableModels], activeModel);
           document.getElementById("modelDetectStatus").textContent = `自動切替: ${activeModel}`;
         }
         return parsed;
-      } catch (err) {
-        lastErr = err;
-        if (String(err.message).includes("HTTP 404")) break;
-        if (attempt < retries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+      } catch (e) {
+        lastErr = e;
+        if (String(e.message).includes("HTTP 404")) break;
+        if (a < retries) await new Promise(r => setTimeout(r, 800 * (a + 1)));
       }
     }
   }
@@ -868,45 +497,15 @@ async function callGeminiOCR(apiKey, model, base64, mimeType, retries = 2) {
 }
 
 function pctToMinutes(total, uPct, sPct, gPct) {
-  let u = Math.round(total * uPct / 100);
-  let s = Math.round(total * sPct / 100);
-  let g = Math.round(total * gPct / 100);
+  let u = Math.round(total * uPct / 100), s = Math.round(total * sPct / 100), g = Math.round(total * gPct / 100);
   const diff = total - (u + s + g);
-  if (diff !== 0) {
-    if (g >= s && g >= u) g = Math.max(0, g + diff);
-    else if (s >= u) s = Math.max(0, s + diff);
-    else u = Math.max(0, u + diff);
-  }
+  if (diff) { if (g >= s && g >= u) g = Math.max(0, g + diff); else if (s >= u) s = Math.max(0, s + diff); else u = Math.max(0, u + diff); }
   return { u, s, g };
 }
 
-function timeToMin(t) {
-  if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
-  const [h, m] = t.split(":").map(Number);
-  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
-  return h * 60 + m;
-}
-function minToTime(min) { min = (min + 1440) % 1440; return `${Math.floor(min/60).toString().padStart(2,"0")}:${Math.floor(min%60).toString().padStart(2,"0")}`; }
-
-function sanitizeDate(d) {
-  return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
-}
-function sanitizeTime(t) {
-  return timeToMin(t) !== null ? t : "";
-}
-function clampNonNegInt(v, max = 1440) {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return 0;
-  return Math.min(max, Math.max(0, Math.round(n)));
-}
-
 function autoCalcManualTotal() {
-  const s = timeToMin(document.getElementById("m_start").value);
-  const e = timeToMin(document.getElementById("m_end").value);
-  if (s == null || e == null) {
-    appState.manualAutoTotal = 0;
-    return;
-  }
+  const s = timeToMin(document.getElementById("m_start").value), e = timeToMin(document.getElementById("m_end").value);
+  if (s == null || e == null) { appState.manualAutoTotal = 0; return; }
   const diff = (e - s + 1440) % 1440;
   appState.manualAutoTotal = diff > 0 ? diff : 1440;
   calcManualMinutes();
@@ -914,122 +513,67 @@ function autoCalcManualTotal() {
 
 function normalizeDeepSleepCap(item) {
   const copy = { ...item };
-  const total = clampNonNegInt(copy.total, 1440);
-  const uMin = clampNonNegInt(copy.uMin, 1440);
-  const sMin = clampNonNegInt(copy.sMin, 1440);
-  const gMin = clampNonNegInt(copy.gMin, 1440);
-  const isGussuri100 = (copy.gPct === 100) || (total > 0 && uMin === 0 && sMin === 0 && gMin >= total);
-
-  if (isGussuri100 && total >= 360) {
-    const startMin = timeToMin(copy.start);
-    if (startMin != null) {
-      copy.end = minToTime(startMin + 360);
-    }
-    copy.total = 360;
-    copy.uMin = 0;
-    copy.sMin = 0;
-    copy.gMin = 360;
+  const total = clampNonNegInt(copy.total), uMin = clampNonNegInt(copy.uMin), sMin = clampNonNegInt(copy.sMin), gMin = clampNonNegInt(copy.gMin);
+  if ((copy.gPct === 100 || (total > 0 && !uMin && !sMin && gMin >= total)) && total >= 360) {
+    const sm = timeToMin(copy.start);
+    if (sm != null) copy.end = minToTime(sm + 360);
+    Object.assign(copy, { total: 360, uMin: 0, sMin: 0, gMin: 360 });
   }
   return copy;
 }
 
-function recordSlotKey(item) {
-  const d = item.date || "";
-  const s = item.start || "";
-  const e = item.end || "";
-  if (!d && !s && !e) return null;
-  return `${d}|${s}|${e}`;
-}
-
 function normalizeAndDedupeRecords(list) {
   const normalized = (Array.isArray(list) ? list : []).map(r => {
-    const obj = r && typeof r === "object" ? r : {};
-    const uMin = clampNonNegInt(obj.uMin, 1440);
-    const sMin = clampNonNegInt(obj.sMin, 1440);
-    const gMin = clampNonNegInt(obj.gMin, 1440);
-    const rawTotal = clampNonNegInt(obj.total, 1440);
+    const o = r && typeof r === "object" ? r : {};
+    const uMin = clampNonNegInt(o.uMin), sMin = clampNonNegInt(o.sMin), gMin = clampNonNegInt(o.gMin);
     return normalizeDeepSleepCap({
-      id: typeof obj.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(obj.id) ? obj.id : makeId(),
-      date: sanitizeDate(obj.date),
-      start: sanitizeTime(obj.start),
-      end: sanitizeTime(obj.end),
-      total: Math.max(1, rawTotal || (uMin + sMin + gMin)),
-      uMin,
-      sMin,
-      gMin,
-      gPct: clampNonNegInt(obj.gPct, 100),
-      resultType: ALLOWED_RESULT_TYPES.has(obj.resultType) ? obj.resultType : "とくちょうなし"
+      id: typeof o.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(o.id) ? o.id : makeId(),
+      date: sanitizeDate(o.date), start: sanitizeTime(o.start), end: sanitizeTime(o.end),
+      total: Math.max(1, clampNonNegInt(o.total) || (uMin + sMin + gMin)),
+      uMin, sMin, gMin, gPct: clampNonNegInt(o.gPct, 100),
+      resultType: ALLOWED_RESULT_TYPES.has(o.resultType) ? o.resultType : "とくちょうなし"
     });
   });
-
-  const deduped = [];
-  const keyToIndex = new Map();
-  normalized.forEach(item => {
-    const key = recordSlotKey(item);
-    if (key && keyToIndex.has(key)) {
-      const idx = keyToIndex.get(key);
-      deduped[idx] = { ...item, id: deduped[idx].id };
-    } else {
-      if (key) keyToIndex.set(key, deduped.length);
-      deduped.push(item);
-    }
-  });
-
-  deduped.sort((a, b) =>
-    (a.date || "").localeCompare(b.date || "") ||
-    (a.start || "").localeCompare(b.start || "") ||
-    (a.end || "").localeCompare(b.end || "")
-  );
-
-  return deduped.length > MAX_RECORDS ? deduped.slice(deduped.length - MAX_RECORDS) : deduped;
+  const deduped = [], keyToIdx = new Map();
+  for (const item of normalized) {
+    const key = (item.date || item.start || item.end) ? `${item.date}|${item.start}|${item.end}` : null;
+    if (key && keyToIdx.has(key)) deduped[keyToIdx.get(key)] = { ...item, id: deduped[keyToIdx.get(key)].id };
+    else { if (key) keyToIdx.set(key, deduped.length); deduped.push(item); }
+  }
+  deduped.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.start || "").localeCompare(b.start || "") || (a.end || "").localeCompare(b.end || ""));
+  return deduped.slice(-MAX_RECORDS);
 }
 
 async function handleFiles(files) {
-  const apiKey = getActiveApiKey();
-  const cropMode = document.getElementById("cropModeSelect").value;
+  const apiKey = getActiveApiKey(), cropMode = document.getElementById("cropModeSelect").value;
   if (!apiKey) { alert("先にGemini APIキーを入力・保存してください。"); return; }
   await detectAvailableModels();
   const model = document.getElementById("modelSelect").value;
-
-  const imageFiles = [];
   let skipped = 0;
-  for (const f of files) {
-    if (!f.type.startsWith("image/")) continue;
+  const imageFiles = files.filter(f => {
+    if (!f.type.startsWith("image/")) return false;
     const sig = `${f.name}|${f.size}|${f.lastModified}`;
-    if (appState.seenFiles.has(sig)) { skipped++; continue; }
-    appState.seenFiles.add(sig);
-    imageFiles.push(f);
-  }
-  if (!imageFiles.length) {
-    if (skipped > 0) alert(`重複ファイル ${skipped} 件をスキップしました。`);
-    return;
-  }
+    if (appState.seenFiles.has(sig)) { skipped++; return false; }
+    appState.seenFiles.add(sig); return true;
+  });
+  if (!imageFiles.length) { if (skipped) alert(`重複ファイル ${skipped} 件をスキップしました。`); return; }
 
-  const wrap = document.getElementById("scanProgressWrap");
-  const bar = document.getElementById("scanProgressBar");
-  const status = document.getElementById("scanStatus");
+  const wrap = document.getElementById("scanProgressWrap"), bar = document.getElementById("scanProgressBar"), status = document.getElementById("scanStatus");
   wrap.style.display = "block";
-
   for (let i = 0; i < imageFiles.length; i++) {
     const file = imageFiles[i];
     status.textContent = `解析中 (${i + 1} / ${imageFiles.length}): ${file.name}`;
     bar.style.width = `${Math.round((i / imageFiles.length) * 100)}%`;
     try {
       const { base64, mimeType } = await resizeImageToBase64(file, cropMode);
-      const parsed = await callGeminiOCR(apiKey, model, base64, mimeType);
-      const total = clampNonNegInt(parsed.totalMinutes, 1440);
-      const gPct = clampNonNegInt(parsed.gussuriPct, 100);
-      const mins = pctToMinutes(total, clampNonNegInt(parsed.utoutoPct, 100), clampNonNegInt(parsed.suyasuyaPct, 100), gPct);
-      const rawItem = {
-        id: makeId(), fileName: file.name, ok: true,
-        date: sanitizeDate(parsed.date), start: sanitizeTime(parsed.start), end: sanitizeTime(parsed.end),
-        total, gPct, uMin: mins.u, sMin: mins.s, gMin: mins.g,
-        resultType: ALLOWED_RESULT_TYPES.has(parsed.resultType) ? parsed.resultType : "とくちょうなし"
-      };
-      appState.scanQueue.push(normalizeDeepSleepCap(rawItem));
-    } catch (err) {
-      appState.scanQueue.push({ id: makeId(), fileName: file.name, ok: false, error: err.message });
-    }
+      const p = await callGeminiOCR(apiKey, model, base64, mimeType);
+      const total = clampNonNegInt(p.totalMinutes), gPct = clampNonNegInt(p.gussuriPct, 100);
+      const mins = pctToMinutes(total, clampNonNegInt(p.utoutoPct, 100), clampNonNegInt(p.suyasuyaPct, 100), gPct);
+      appState.scanQueue.push(normalizeDeepSleepCap({
+        id: makeId(), fileName: file.name, ok: true, date: sanitizeDate(p.date), start: sanitizeTime(p.start), end: sanitizeTime(p.end),
+        total, gPct, uMin: mins.u, sMin: mins.s, gMin: mins.g, resultType: ALLOWED_RESULT_TYPES.has(p.resultType) ? p.resultType : "とくちょうなし"
+      }));
+    } catch (e) { appState.scanQueue.push({ id: makeId(), fileName: file.name, ok: false, error: e.message }); }
     renderScanQueue();
   }
   bar.style.width = "100%";
@@ -1037,603 +581,302 @@ async function handleFiles(files) {
 }
 
 function renderScanQueue() {
-  const container = document.getElementById("scanResults");
-  const actions = document.getElementById("scanQueueActions");
-  actions.style.display = appState.scanQueue.length ? "flex" : "none";
-  container.innerHTML = appState.scanQueue.map((item, idx) => {
-    if (!item.ok) {
-      return `<div class="scan-card" style="border-color:#fca5a5; background:#fef2f2;">
-        <div class="row-actions" style="justify-content:space-between;">
-          <span><span class="badge bg-danger">失敗</span> ${escapeHtml(item.fileName)}</span>
-          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
-        </div>
-        <div class="note" style="color:#b91c1c; margin-top:0.25rem;">${escapeHtml(item.error)}</div>
-      </div>`;
-    }
-    return `<div class="scan-card">
-      <div class="row-actions" style="justify-content:space-between; margin-bottom:0.45rem;">
-        <span><span class="badge bg-ok">読取成功</span> ${escapeHtml(item.fileName)}</span>
-        <div class="row-actions">
-          <button class="btn btn-primary btn-sm" onclick="commitSingleScan(${idx})">この1件を登録</button>
-          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
-        </div>
-      </div>
+  document.getElementById("scanQueueActions").style.display = appState.scanQueue.length ? "flex" : "none";
+  document.getElementById("scanResults").innerHTML = appState.scanQueue.map((item, idx) => !item.ok
+    ? `<div class="scan-card" style="border-color:#fca5a5;background:#fef2f2;"><div class="row-actions" style="justify-content:space-between;"><span><span class="badge bg-danger">失敗</span> ${escapeHtml(item.fileName)}</span><button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button></div><div class="note" style="color:#b91c1c;margin-top:0.25rem;">${escapeHtml(item.error)}</div></div>`
+    : `<div class="scan-card"><div class="row-actions" style="justify-content:space-between;margin-bottom:0.45rem;"><span><span class="badge bg-ok">読取成功</span> ${escapeHtml(item.fileName)}</span><div class="row-actions"><button class="btn btn-primary btn-sm" onclick="commitSingleScan(${idx})">この1件を登録</button><button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button></div></div>
       <div class="scan-grid">
         <label>日付<input type="date" value="${escapeHtml(item.date)}" onchange="appState.scanQueue[${idx}].date=sanitizeDate(this.value)" /></label>
         <label>就寝<input type="time" value="${escapeHtml(item.start)}" onchange="appState.scanQueue[${idx}].start=sanitizeTime(this.value)" /></label>
         <label>起床<input type="time" value="${escapeHtml(item.end)}" onchange="appState.scanQueue[${idx}].end=sanitizeTime(this.value)" /></label>
-        <label>合計(分)<input type="number" value="${item.total}" onchange="appState.scanQueue[${idx}].total=clampNonNegInt(this.value,1440)" /></label>
-        <label>うとうと(分)<input type="number" value="${item.uMin}" onchange="appState.scanQueue[${idx}].uMin=clampNonNegInt(this.value,1440)" /></label>
-        <label>すやすや(分)<input type="number" value="${item.sMin}" onchange="appState.scanQueue[${idx}].sMin=clampNonNegInt(this.value,1440)" /></label>
-        <label>ぐっすり(分)<input type="number" value="${item.gMin}" onchange="appState.scanQueue[${idx}].gMin=clampNonNegInt(this.value,1440)" /></label>
-        <label>結果
-          <select onchange="appState.scanQueue[${idx}].resultType=this.value">
-            ${["とくちょうなし","うとうと","すやすや","ぐっすり"].map(t => `<option value="${t}" ${item.resultType===t?"selected":""}>${t}</option>`).join("")}
-          </select>
-        </label>
-      </div>
-    </div>`;
-  }).join("");
+        <label>合計(分)<input type="number" value="${item.total}" onchange="appState.scanQueue[${idx}].total=clampNonNegInt(this.value)" /></label>
+        <label>うとうと(分)<input type="number" value="${item.uMin}" onchange="appState.scanQueue[${idx}].uMin=clampNonNegInt(this.value)" /></label>
+        <label>すやすや(分)<input type="number" value="${item.sMin}" onchange="appState.scanQueue[${idx}].sMin=clampNonNegInt(this.value)" /></label>
+        <label>ぐっすり(分)<input type="number" value="${item.gMin}" onchange="appState.scanQueue[${idx}].gMin=clampNonNegInt(this.value)" /></label>
+        <label>結果<select onchange="appState.scanQueue[${idx}].resultType=this.value">${["とくちょうなし","うとうと","すやすや","ぐっすり"].map(t => `<option value="${t}" ${item.resultType===t?"selected":""}>${t}</option>`).join("")}</select></label>
+      </div></div>`).join("");
 }
 
-function removeScanItem(idx) { appState.scanQueue.splice(idx, 1); renderScanQueue(); }
-function clearScanQueue() {
-  appState.scanQueue = [];
-  appState.seenFiles.clear();
-  renderScanQueue();
-  document.getElementById("scanProgressWrap").style.display = "none";
-}
-
-function commitSingleScan(idx) {
-  const item = appState.scanQueue[idx];
-  if (!item || !item.ok) return;
-  pushRecord(item);
-  appState.scanQueue.splice(idx, 1);
-  renderScanQueue();
-  syncWeekFromLatestRecords(true);
-  renderAll();
-  evaluateAll();
-}
-
-function commitAllScanned() {
-  appState.scanQueue.filter(i => i.ok).forEach(item => pushRecord(item));
-  appState.scanQueue = appState.scanQueue.filter(i => !i.ok);
-  renderScanQueue();
-  syncWeekFromLatestRecords(true);
-  renderAll();
-  evaluateAll();
-}
-
-function persistRecords() {
-  safeStorageSet(localStorage, STORAGE_KEY, JSON.stringify(appState.records));
-}
+const removeScanItem = idx => { appState.scanQueue.splice(idx, 1); renderScanQueue(); };
+function clearScanQueue() { appState.scanQueue = []; appState.seenFiles.clear(); renderScanQueue(); document.getElementById("scanProgressWrap").style.display = "none"; }
+const refreshAfterChange = () => { storageSet(localStorage, STORAGE_KEY, JSON.stringify(appState.records)); syncWeekFromLatestRecords(true); renderAll(); evaluateAll(); };
+function commitSingleScan(idx) { const item = appState.scanQueue[idx]; if (!item?.ok) return; pushRecord(item); appState.scanQueue.splice(idx, 1); renderScanQueue(); refreshAfterChange(); }
+function commitAllScanned() { appState.scanQueue.filter(i => i.ok).forEach(pushRecord); appState.scanQueue = appState.scanQueue.filter(i => !i.ok); renderScanQueue(); refreshAfterChange(); }
 
 function pushRecord(item) {
-  const base = {
-    id: makeId(),
-    date: sanitizeDate(item.date),
-    start: sanitizeTime(item.start),
-    end: sanitizeTime(item.end),
-    total: Math.max(1, clampNonNegInt(item.total, 1440) || (clampNonNegInt(item.uMin) + clampNonNegInt(item.sMin) + clampNonNegInt(item.gMin))),
-    uMin: clampNonNegInt(item.uMin, 1440),
-    sMin: clampNonNegInt(item.sMin, 1440),
-    gMin: clampNonNegInt(item.gMin, 1440),
-    gPct: clampNonNegInt(item.gPct, 100),
+  const uMin = clampNonNegInt(item.uMin), sMin = clampNonNegInt(item.sMin), gMin = clampNonNegInt(item.gMin);
+  appState.records = normalizeAndDedupeRecords([...appState.records, {
+    id: makeId(), date: sanitizeDate(item.date), start: sanitizeTime(item.start), end: sanitizeTime(item.end),
+    total: Math.max(1, clampNonNegInt(item.total) || (uMin + sMin + gMin)), uMin, sMin, gMin, gPct: clampNonNegInt(item.gPct, 100),
     resultType: ALLOWED_RESULT_TYPES.has(item.resultType) ? item.resultType : "とくちょうなし"
-  };
-  appState.records = normalizeAndDedupeRecords([...appState.records, base]);
-  persistRecords();
+  }]);
 }
 
 function calcManualMinutes() {
-  const uPctRaw = document.getElementById("m_u_pct").value;
-  const sPctRaw = document.getElementById("m_s_pct").value;
-  const gPctRaw = document.getElementById("m_g_pct").value;
-  if (appState.manualAutoTotal <= 0 || (uPctRaw === "" && sPctRaw === "" && gPctRaw === "")) return;
-  const m = pctToMinutes(appState.manualAutoTotal, clampNonNegInt(uPctRaw, 100), clampNonNegInt(sPctRaw, 100), clampNonNegInt(gPctRaw, 100));
-  document.getElementById("m_u_min").value = m.u;
-  document.getElementById("m_s_min").value = m.s;
-  document.getElementById("m_g_min").value = m.g;
+  const vals = ["m_u_pct","m_s_pct","m_g_pct"].map(id => document.getElementById(id).value);
+  if (appState.manualAutoTotal <= 0 || vals.every(v => v === "")) return;
+  const m = pctToMinutes(appState.manualAutoTotal, ...vals.map(v => clampNonNegInt(v, 100)));
+  ["m_u_min","m_s_min","m_g_min"].forEach((id, i) => { document.getElementById(id).value = [m.u, m.s, m.g][i]; });
 }
 
 function clearManualForm() {
-  ["m_date","m_start","m_end","m_u_pct","m_s_pct","m_g_pct","m_u_min","m_s_min","m_g_min"].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-  appState.manualAutoTotal = 0;
-  document.getElementById("m_result").value = "とくちょうなし";
+  ["m_date","m_start","m_end","m_u_pct","m_s_pct","m_g_pct","m_u_min","m_s_min","m_g_min"].forEach(id => document.getElementById(id).value = "");
+  appState.manualAutoTotal = 0; document.getElementById("m_result").value = "とくちょうなし";
 }
 
 function addManualRecord() {
-  const uMin = clampNonNegInt(document.getElementById("m_u_min").value, 1440);
-  const sMin = clampNonNegInt(document.getElementById("m_s_min").value, 1440);
-  const gMin = clampNonNegInt(document.getElementById("m_g_min").value, 1440);
-  const item = {
-    date: sanitizeDate(document.getElementById("m_date").value),
-    start: sanitizeTime(document.getElementById("m_start").value),
-    end: sanitizeTime(document.getElementById("m_end").value),
-    total: appState.manualAutoTotal > 0 ? appState.manualAutoTotal : (uMin + sMin + gMin),
-    uMin,
-    sMin,
-    gMin,
-    gPct: clampNonNegInt(document.getElementById("m_g_pct").value, 100),
-    resultType: document.getElementById("m_result").value
-  };
-  if (item.total <= 0) { alert("就寝・起床時刻または各タイプ分数を入力してください。"); return; }
-  pushRecord(item);
-  syncWeekFromLatestRecords(true);
-  renderAll();
-  evaluateAll();
+  const uMin = clampNonNegInt(document.getElementById("m_u_min").value), sMin = clampNonNegInt(document.getElementById("m_s_min").value), gMin = clampNonNegInt(document.getElementById("m_g_min").value);
+  const total = appState.manualAutoTotal > 0 ? appState.manualAutoTotal : (uMin + sMin + gMin);
+  if (total <= 0) { alert("就寝・起床時刻または各タイプの分数を入力してください。"); return; }
+  pushRecord({ date: document.getElementById("m_date").value, start: document.getElementById("m_start").value, end: document.getElementById("m_end").value, total, uMin, sMin, gMin, gPct: document.getElementById("m_g_pct").value, resultType: document.getElementById("m_result").value });
+  refreshAfterChange();
 }
 
-function deleteRecord(id) {
-  appState.records = appState.records.filter(r => r.id !== id);
-  persistRecords();
-  syncWeekFromLatestRecords(true);
-  renderAll();
-  evaluateAll();
-}
-
-function clearAllRecords() {
-  if (!confirm("保存済みの全データを削除しますか？")) return;
-  appState.records = [];
-  safeStorageSet(localStorage, STORAGE_KEY, "[]");
-  syncWeekFromLatestRecords(true);
-  renderAll();
-  evaluateAll();
-}
+function deleteRecord(id) { appState.records = appState.records.filter(r => r.id !== id); refreshAfterChange(); }
+function clearAllRecords() { if (!confirm("保存済みの全データを削除しますか？")) return; appState.records = []; storageSet(localStorage, STORAGE_KEY, "[]"); syncWeekFromLatestRecords(true); renderAll(); evaluateAll(); }
 
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(appState.records, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "sleep_records_29.json";
-  a.click();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(appState.records, null, 2)], { type: "application/json" }));
+  Object.assign(document.createElement("a"), { href: url, download: "sleep_records_29.json" }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function importJSON(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
+  const file = e.target.files?.[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (!Array.isArray(data)) throw new Error("配列形式ではありません");
-      appState.records = normalizeAndDedupeRecords(data);
-      persistRecords();
-      syncWeekFromLatestRecords(true);
-      renderAll();
-      evaluateAll();
-    } catch (err) {
-      alert("読み込みエラー: " + err.message);
-    }
+    try { const data = JSON.parse(ev.target.result); if (!Array.isArray(data)) throw new Error("配列形式ではありません"); appState.records = normalizeAndDedupeRecords(data); refreshAfterChange(); }
+    catch (err) { alert("読み込みエラー: " + err.message); }
   };
-  reader.readAsText(file);
-  e.target.value = "";
+  reader.readAsText(file); e.target.value = "";
 }
 
-function ratio(min, total) { return total > 0 ? (min / total) * 100 : 0; }
-
 function getBorderRatio(typeKey) {
-  const minKey = typeKey + "Min";
-  const vals = appState.records.filter(r => r[minKey] > 0 && r.total > 0).map(r => ratio(r[minKey], r.total)).sort((a, b) => b - a);
-  if (vals.length === 0) return null;
-  if (vals.length < 10) return 0;
-  return vals[9];
+  const vals = appState.records.filter(r => r[typeKey + "Min"] > 0 && r.total > 0).map(r => ratio(r[typeKey + "Min"], r.total)).sort((a, b) => b - a);
+  return vals.length === 0 ? null : vals.length < 10 ? 0 : vals[9];
 }
 
 function renderAll() {
   document.getElementById("recordCount").textContent = appState.records.length;
-  const tbody = document.getElementById("recordsTbody");
-  tbody.innerHTML = appState.records.slice().reverse().map(r => {
-    const cls = r.resultType === "うとうと" ? "bg-utouto" : r.resultType === "すやすや" ? "bg-suyasuya" : r.resultType === "ぐっすり" ? "bg-gussuri" : "bg-tokucho";
-    const safeId = encodeURIComponent(r.id);
-    return `<tr>
-      <td>${escapeHtml(r.date || "-")}</td>
-      <td>${escapeHtml(r.start || "--:--")}〜${escapeHtml(r.end || "--:--")}</td>
-      <td>${r.total}分</td>
-      <td>${r.uMin}分<br><span class="note">${ratio(r.uMin, r.total).toFixed(2)}%</span></td>
-      <td>${r.sMin}分<br><span class="note">${ratio(r.sMin, r.total).toFixed(2)}%</span></td>
-      <td>${r.gMin}分<br><span class="note">${ratio(r.gMin, r.total).toFixed(2)}%</span></td>
-      <td><span class="badge ${cls}">${escapeHtml(r.resultType)}</span></td>
-      <td><button class="btn btn-danger btn-sm" onclick="deleteRecord(decodeURIComponent('${safeId}'))">削除</button></td>
-    </tr>`;
-  }).join("");
-  renderRankings();
-  updateSimulator();
-}
+  const clsMap = { "うとうと": "bg-utouto", "すやすや": "bg-suyasuya", "ぐっすり": "bg-gussuri" };
+  document.getElementById("recordsTbody").innerHTML = appState.records.slice().reverse().map(r => `<tr>
+    <td>${escapeHtml(r.date || "-")}</td><td>${escapeHtml(r.start || "--:--")}〜${escapeHtml(r.end || "--:--")}</td><td>${r.total}分</td>
+    ${["uMin","sMin","gMin"].map(k => `<td>${r[k]}分<br><span class="note">${ratio(r[k], r.total).toFixed(2)}%</span></td>`).join("")}
+    <td><span class="badge ${clsMap[r.resultType] || "bg-tokucho"}">${escapeHtml(r.resultType)}</span></td>
+    <td><button class="btn btn-danger btn-sm" onclick="deleteRecord(decodeURIComponent('${encodeURIComponent(r.id)}'))">削除</button></td>
+  </tr>`).join("");
 
-function renderRankings() {
-  const types = [
-    { key: "u", name: "うとうと", cls: "bg-utouto" },
-    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
-    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
-  ];
-  document.getElementById("borderSummary").innerHTML = types.map(t => {
+  document.getElementById("borderSummary").innerHTML = TYPES.map(t => {
     const b = getBorderRatio(t.key);
-    const txt = b === null ? "データなし" : (b === 0 ? "0分超で候補" : `${b.toFixed(2)}%以上`);
-    return `<span class="badge ${t.cls}">${t.name} 10位ボーダー: ${escapeHtml(txt)}</span>`;
+    return `<span class="badge ${t.cls}">${t.name} 10位ボーダー: ${escapeHtml(b === null ? "データなし" : b === 0 ? "0分超で候補" : `${b.toFixed(2)}%以上`)}</span>`;
   }).join("");
 
-  document.getElementById("rankGrid").innerHTML = types.map(t => {
-    const sorted = appState.records
-      .map(r => ({ date: r.date || "-", min: r[t.key + "Min"], total: r.total, pct: ratio(r[t.key + "Min"], r.total) }))
-      .sort((a, b) => b.pct - a.pct);
+  document.getElementById("rankGrid").innerHTML = TYPES.map(t => {
     const border = getBorderRatio(t.key);
-    let rows = sorted.slice(0, 12).map((item, idx) => {
-      const isZero = item.min === 0;
-      const isBorder = !isZero && border !== null && border > 0 && Math.abs(item.pct - border) < 1e-6;
-      return `<tr class="${isBorder ? "border-row" : ""}">
-        <td>${isZero ? "候補外" : `${idx + 1}位`}</td>
-        <td>${escapeHtml(item.date)}</td>
-        <td>${item.min} / ${item.total}分</td>
-        <td>${item.pct.toFixed(2)}%</td>
-      </tr>`;
-    }).join("");
-    if (!rows) rows = `<tr><td colspan="4" class="note">データがありません</td></tr>`;
+    const sorted = appState.records.map(r => ({ date: r.date || "-", min: r[t.key + "Min"], total: r.total, pct: ratio(r[t.key + "Min"], r.total) })).sort((a, b) => b.pct - a.pct);
+    const rows = sorted.slice(0, 12).map((item, idx) => {
+      const isBorder = item.min > 0 && border > 0 && Math.abs(item.pct - border) < 1e-6;
+      return `<tr class="${isBorder ? "border-row" : ""}"><td>${item.min === 0 ? "候補外" : `${idx + 1}位`}</td><td>${escapeHtml(item.date)}</td><td>${item.min} / ${item.total}分</td><td>${item.pct.toFixed(2)}%</td></tr>`;
+    }).join("") || `<tr><td colspan="4" class="note">データがありません</td></tr>`;
     return `<div><h3><span class="badge ${t.cls}">${t.name}</span> 上位ランキング</h3><table><thead><tr><th>順位</th><th>日付</th><th>分数</th><th>割合</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
+  updateSimulator();
 }
 
 function updateSimulator() {
   const score = Math.min(100, Math.max(1, Number(document.getElementById("simScore").value) || 100));
   const totalMin = Math.round(score * 5.1);
   document.getElementById("simTotalMin").value = totalMin;
-  syncSliderMax(totalMin);
-  renderSimThresholds(totalMin);
-  evaluateSimSliders(totalMin);
+  applySimTotal(totalMin);
 }
 function onSimTotalMinChange() {
   const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
   document.getElementById("simScore").value = Math.min(100, Math.max(1, Math.round(totalMin / 5.1)));
+  applySimTotal(totalMin);
+}
+function applySimTotal(totalMin) {
   syncSliderMax(totalMin);
-  renderSimThresholds(totalMin);
-  evaluateSimSliders(totalMin);
-}
-function syncSliderMax(totalMin) {
-  const keys = ["u","s","g"];
-  const vals = {};
-  keys.forEach(k => {
-    const el = document.getElementById("sl_" + k);
-    el.max = totalMin;
-    vals[k] = Math.min(totalMin, Math.max(0, +el.value || 0));
-  });
-  let excess = (vals.u + vals.s + vals.g) - totalMin;
-  if (excess > 0) {
-    ["g","s","u"].forEach(k => {
-      if (excess <= 0) return;
-      const dec = Math.min(vals[k], excess);
-      vals[k] -= dec;
-      excess -= dec;
-    });
-  }
-  keys.forEach(k => { document.getElementById("sl_" + k).value = vals[k]; });
-}
-function stepSlider(key, delta) {
-  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
-  const el = document.getElementById("sl_" + key);
-  const next = Math.min(totalMin, Math.max(0, (+el.value || 0) + delta));
-  el.value = next;
-  onSliderInput(key);
-}
-function onSliderInput(changedKey) {
-  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
-  const keys = ["u","s","g"];
-  const vals = {};
-  keys.forEach(k => { vals[k] = Math.min(totalMin, Math.max(0, +document.getElementById("sl_" + k).value || 0)); });
-  let excess = (vals.u + vals.s + vals.g) - totalMin;
-  if (excess > 0) {
-    const others = keys.filter(k => k !== changedKey).sort((a, b) => vals[b] - vals[a]);
-    for (const k of others) {
-      if (excess <= 0) break;
-      const dec = Math.min(vals[k], excess);
-      vals[k] -= dec;
-      excess -= dec;
-    }
-    if (excess > 0) {
-      vals[changedKey] = Math.max(0, vals[changedKey] - excess);
-    }
-    keys.forEach(k => { document.getElementById("sl_" + k).value = vals[k]; });
-  }
+  document.getElementById("simThresholdBox").innerHTML = `<table><thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead><tbody>${TYPES.map(t => {
+    const b = getBorderRatio(t.key);
+    return `<tr><td><span class="badge ${t.cls}">${t.name}</span></td><td>${(b === null || b === 0) ? "0%超" : `${b.toFixed(2)}%以上`}</td><td>${(b === null || b === 0) ? "1分以上" : `${Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9))}分以上`}（合計${totalMin}分中）</td></tr>`;
+  }).join("")}</tbody></table>`;
   evaluateSimSliders(totalMin);
 }
 
-function renderSimThresholds(totalMin) {
-  const types = [{ key: "u", name: "うとうと", cls: "bg-utouto" }, { key: "s", name: "すやすや", cls: "bg-suyasuya" }, { key: "g", name: "ぐっすり", cls: "bg-gussuri" }];
-  const rows = types.map(t => {
-    const b = getBorderRatio(t.key);
-    const needPct = (b === null || b === 0) ? "0%超" : `${b.toFixed(2)}%以上`;
-    const needMin = (b === null || b === 0) ? "1分以上" : `${Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9))}分以上`;
-    return `<tr><td><span class="badge ${t.cls}">${t.name}</span></td><td>${needPct}</td><td>${needMin}（合計${totalMin}分中）</td></tr>`;
-  }).join("");
-  document.getElementById("simThresholdBox").innerHTML = `<table><thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead><tbody>${rows}</tbody></table>`;
+function clampAndReduceExcess(vals, totalMin, priorityOrder) {
+  let excess = vals.u + vals.s + vals.g - totalMin;
+  for (const k of priorityOrder) {
+    if (excess <= 0) break;
+    const dec = Math.min(vals[k], excess);
+    vals[k] -= dec; excess -= dec;
+  }
+  return excess;
+}
+
+function syncSliderMax(totalMin) {
+  const vals = Object.fromEntries(TYPES.map(t => { const el = document.getElementById("sl_" + t.key); el.max = totalMin; return [t.key, Math.min(totalMin, Math.max(0, +el.value || 0))]; }));
+  clampAndReduceExcess(vals, totalMin, ["g","s","u"]);
+  TYPES.forEach(t => document.getElementById("sl_" + t.key).value = vals[t.key]);
+}
+
+function stepSlider(key, delta) {
+  const el = document.getElementById("sl_" + key);
+  el.value = Math.min(Math.max(1, Number(document.getElementById("simTotalMin").value) || 510), Math.max(0, (+el.value || 0) + delta));
+  onSliderInput(key);
+}
+
+function onSliderInput(changedKey) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  const vals = Object.fromEntries(TYPES.map(t => [t.key, Math.min(totalMin, Math.max(0, +document.getElementById("sl_" + t.key).value || 0))]));
+  const rem = clampAndReduceExcess(vals, totalMin, TYPES.map(t => t.key).filter(k => k !== changedKey).sort((a, b) => vals[b] - vals[a]));
+  if (rem > 0) vals[changedKey] = Math.max(0, vals[changedKey] - rem);
+  TYPES.forEach(t => document.getElementById("sl_" + t.key).value = vals[t.key]);
+  evaluateSimSliders(totalMin);
 }
 
 function evaluateSimSliders(totalMin) {
-  const u = +document.getElementById("sl_u").value, s = +document.getElementById("sl_s").value, g = +document.getElementById("sl_g").value;
-  const sum = u + s + g, base = sum > 0 ? sum : totalMin;
-  document.getElementById("lbl_u").textContent = `${u}分 (${ratio(u, base).toFixed(2)}%)`;
-  document.getElementById("lbl_s").textContent = `${s}分 (${ratio(s, base).toFixed(2)}%)`;
-  document.getElementById("lbl_g").textContent = `${g}分 (${ratio(g, base).toFixed(2)}%)`;
+  const v = Object.fromEntries(TYPES.map(t => [t.key, +document.getElementById("sl_" + t.key).value]));
+  const sum = v.u + v.s + v.g, base = sum > 0 ? sum : totalMin;
+  TYPES.forEach(t => document.getElementById("lbl_" + t.key).textContent = `${v[t.key]}分 (${ratio(v[t.key], base).toFixed(2)}%)`);
   document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分`;
-  const candidates = [];
-  [["u","うとうと"],["s","すやすや"],["g","ぐっすり"]].forEach(([k, name]) => {
-    const val = k === "u" ? u : k === "s" ? s : g;
-    if (val <= 0) return;
-    const b = getBorderRatio(k);
-    if (b === null || b === 0 || ratio(val, base) + 1e-9 >= b) candidates.push(name);
-  });
-  const verdict = candidates.length === 0 ? "とくちょうなし" : candidates.length === 1 ? `${candidates[0]}（確定）` : `${candidates.join(" / ")} から均等ランダム抽選`;
-  document.getElementById("simResult").innerHTML = `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:800; color:#1971d8; margin-top:0.2rem;">判定: ${escapeHtml(verdict)}</div>`;
+  const candidates = TYPES.filter(t => { const b = getBorderRatio(t.key); return v[t.key] > 0 && (b === null || b === 0 || ratio(v[t.key], base) + 1e-9 >= b); }).map(t => t.name);
+  const verdict = !candidates.length ? "とくちょうなし" : candidates.length === 1 ? `${candidates[0]}（確定）` : `${candidates.join(" / ")} から均等ランダム抽選`;
+  document.getElementById("simResult").innerHTML = `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem;font-weight:800;color:#1971d8;margin-top:0.2rem;">判定: ${escapeHtml(verdict)}</div>`;
 }
 
-function focusNext(current, nextId) { if (current.value) document.getElementById(nextId).focus(); }
-
+const focusNext = (cur, id) => { if (cur.value) document.getElementById(id).focus(); };
 function getMondayStr(dateStr) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  if (isNaN(dt.getTime())) return null;
-  const jsDay = dt.getUTCDay();
-  const diff = jsDay === 0 ? -6 : 1 - jsDay;
-  dt.setUTCDate(dt.getUTCDate() + diff);
+  const [y, m, d] = dateStr.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+  if (isNaN(dt)) return null;
+  dt.setUTCDate(dt.getUTCDate() + (dt.getUTCDay() === 0 ? -6 : 1 - dt.getUTCDay()));
   return dt.toISOString().slice(0, 10);
 }
-
-function addDaysStr(dateStr, days) {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return dt.toISOString().slice(0, 10);
-}
+const addDaysStr = (dateStr, days) => { const [y, m, d] = dateStr.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d + days)); return dt.toISOString().slice(0, 10); };
 
 function syncWeekFromLatestRecords(persist) {
-  const valid = appState.records.filter(r => r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.start && r.end);
+  const valid = appState.records.filter(r => r.date && r.start && r.end);
   const labelEl = document.getElementById("weekRangeLabel");
   if (!valid.length) {
-    weekdays.forEach(d => ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = ""; }));
-    if (persist) safeStorageRemove(localStorage, WEEK_KEY);
+    weekdays.forEach(d => ["s1","w1","s2","w2"].forEach(k => document.getElementById(`${d}_${k}`).value = ""));
+    if (persist) storageRemove(localStorage, WEEK_KEY);
     if (labelEl) labelEl.textContent = "対象週: データなし";
     return;
   }
-  const latestDate = valid.map(r => r.date).sort().slice(-1)[0];
-  const mondayStr = getMondayStr(latestDate);
-  const sundayStr = addDaysStr(mondayStr, 6);
-
+  const mondayStr = getMondayStr(valid.map(r => r.date).sort().at(-1)), sundayStr = addDaysStr(mondayStr, 6);
   const weekRecs = valid.filter(r => r.date >= mondayStr && r.date <= sundayStr);
-  const byDay = {};
-  weekdays.forEach(d => byDay[d] = []);
-  weekRecs.forEach(r => {
-    const [y, m, d] = r.date.split("-").map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    const idx = dt.getUTCDay() === 0 ? 6 : dt.getUTCDay() - 1;
-    byDay[weekdays[idx]].push(normalizeDeepSleepCap(r));
-  });
-
+  const byDay = Object.fromEntries(weekdays.map(d => [d, []]));
+  weekRecs.forEach(r => { const [y, m, d] = r.date.split("-").map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); byDay[weekdays[dt.getUTCDay() === 0 ? 6 : dt.getUTCDay() - 1]].push(normalizeDeepSleepCap(r)); });
   const data = { weekStart: mondayStr, days: {} };
   weekdays.forEach(d => {
     const list = byDay[d].slice(0, 2);
-    const entry = {
-      s1: list[0]?.start || "",
-      w1: list[0]?.end || "",
-      s2: list[1]?.start || "",
-      w2: list[1]?.end || ""
-    };
-    data.days[d] = entry;
-    ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = entry[k]; });
+    data.days[d] = { s1: list[0]?.start || "", w1: list[0]?.end || "", s2: list[1]?.start || "", w2: list[1]?.end || "" };
+    ["s1","w1","s2","w2"].forEach(k => document.getElementById(`${d}_${k}`).value = data.days[d][k]);
   });
-  if (persist) safeStorageSet(localStorage, WEEK_KEY, JSON.stringify(data));
+  if (persist) storageSet(localStorage, WEEK_KEY, JSON.stringify(data));
   if (labelEl) labelEl.textContent = `対象週: ${mondayStr}（月）〜 ${sundayStr}（日） / ${weekRecs.length}件反映`;
 }
 
 function buildWeekUI() {
-  const container = document.getElementById("daysContainer");
-  container.innerHTML = "";
-  weekdays.forEach((day, i) => {
-    const block = document.createElement("div");
-    block.className = "day-block";
-    block.innerHTML = `
+  document.getElementById("daysContainer").innerHTML = weekdays.map((day, i) => `
+    <div class="day-block">
       <div class="day-title">${dayLabels[i]}曜日</div>
-      <div class="table-grid" style="font-weight:700; color:#64748b;"><div>就寝</div><div></div><div>起床</div><div>点数</div><div>合計</div><div>MST</div></div>
-      <div class="table-grid">
-        <div><input type="time" id="${day}_s1" oninput="focusNext(this,'${day}_w1'); evaluateAll(); saveWeekSchedule();"></div>
-        <div>〜</div>
-        <div><input type="time" id="${day}_w1" oninput="evaluateAll(); saveWeekSchedule();"></div>
-        <div id="${day}_score1">--点</div><div></div><div></div>
-      </div>
-      <div class="table-grid"><div></div><div></div><div></div><div></div>
-        <div id="${day}_total" style="font-weight:700;">--h--m</div><div id="${day}_mst" style="font-weight:700;">--:--</div></div>
-      <div class="table-grid">
-        <div><input type="time" id="${day}_s2" oninput="focusNext(this,'${day}_w2'); evaluateAll(); saveWeekSchedule();"></div>
-        <div>〜</div>
-        <div><input type="time" id="${day}_w2" oninput="evaluateAll(); saveWeekSchedule();"></div>
-        <div id="${day}_score2">--点</div><div></div><div></div>
-      </div>`;
-    container.appendChild(block);
-  });
+      <div class="table-grid" style="font-weight:700;color:#64748b;"><div>就寝</div><div></div><div>起床</div><div>点数</div><div>合計</div><div>MST</div></div>
+      <div class="table-grid"><div><input type="time" id="${day}_s1" oninput="focusNext(this,'${day}_w1');evaluateAll();saveWeekSchedule();"></div><div>〜</div><div><input type="time" id="${day}_w1" oninput="evaluateAll();saveWeekSchedule();"></div><div id="${day}_score1">--点</div><div></div><div></div></div>
+      <div class="table-grid"><div></div><div></div><div></div><div></div><div id="${day}_total" style="font-weight:700;">--h--m</div><div id="${day}_mst" style="font-weight:700;">--:--</div></div>
+      <div class="table-grid"><div><input type="time" id="${day}_s2" oninput="focusNext(this,'${day}_w2');evaluateAll();saveWeekSchedule();"></div><div>〜</div><div><input type="time" id="${day}_w2" oninput="evaluateAll();saveWeekSchedule();"></div><div id="${day}_score2">--点</div><div></div><div></div></div>
+    </div>`).join("");
 }
 
 function saveWeekSchedule() {
-  const valid = appState.records.filter(r => r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
-  const latestDate = valid.length ? valid.map(r => r.date).sort().slice(-1)[0] : null;
-  const mondayStr = latestDate ? getMondayStr(latestDate) : null;
+  const valid = appState.records.filter(r => r.date);
+  const mondayStr = valid.length ? getMondayStr(valid.map(r => r.date).sort().at(-1)) : null;
   if (!mondayStr) return;
-
-  const data = { weekStart: mondayStr, days: {} };
-  weekdays.forEach(d => {
-    data.days[d] = {
-      s1: document.getElementById(`${d}_s1`).value,
-      w1: document.getElementById(`${d}_w1`).value,
-      s2: document.getElementById(`${d}_s2`).value,
-      w2: document.getElementById(`${d}_w2`).value
-    };
-  });
-  safeStorageSet(localStorage, WEEK_KEY, JSON.stringify(data));
+  const days = Object.fromEntries(weekdays.map(d => [d, Object.fromEntries(["s1","w1","s2","w2"].map(k => [k, document.getElementById(`${d}_${k}`).value]))]));
+  storageSet(localStorage, WEEK_KEY, JSON.stringify({ weekStart: mondayStr, days }));
 }
 
 function clearWeekSchedule() {
   weekdays.forEach(day => {
     ["s1","w1","s2","w2"].forEach(t => document.getElementById(`${day}_${t}`).value = "");
-    document.getElementById(`${day}_total`).innerText = "--h--m";
-    document.getElementById(`${day}_mst`).innerText = "--:--";
-    document.getElementById(`${day}_score1`).innerText = "--点";
-    document.getElementById(`${day}_score2`).innerText = "--点";
+    ["_total","_mst","_score1","_score2"].forEach((s, i) => document.getElementById(day + s).innerText = ["--h--m","--:--","--点","--点"][i]);
   });
-  document.getElementById("weeklyStats").innerText = "";
-  document.getElementById("starRatings").innerHTML = "";
-  safeStorageRemove(localStorage, WEEK_KEY);
-  drawRhythmChart([]);
+  document.getElementById("weeklyStats").innerText = ""; document.getElementById("starRatings").innerHTML = "";
+  storageRemove(localStorage, WEEK_KEY); drawRhythmChart([]);
 }
 
 function suggestSleepTime() {
-  const start = timeToMin(document.getElementById("plannedStart").value);
-  const duration = parseInt(document.getElementById("desiredDuration").value, 10);
-  const targetMST = timeToMin(document.getElementById("targetMST").value);
-  const resultDiv = document.getElementById("suggestionResult");
-  resultDiv.innerHTML = "";
-  if (start == null || isNaN(duration) || targetMST == null) { resultDiv.innerText = "入力が不完全です。"; return; }
+  const start = timeToMin(document.getElementById("plannedStart").value), duration = parseInt(document.getElementById("desiredDuration").value, 10), targetMST = timeToMin(document.getElementById("targetMST").value);
+  const res = document.getElementById("suggestionResult"); res.innerHTML = "";
+  if (start == null || isNaN(duration) || targetMST == null) { res.innerText = "入力が不完全です。"; return; }
   const candidates = [];
   for (let i = 0; i <= 300; i += 5) {
     const s = (start + i) % 1440;
     for (let d = duration; d >= 30; d -= 5) {
-      const e = (s + d) % 1440, mst = (s + d / 2) % 1440;
-      const diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
-      if (diff <= 30) { candidates.push({ s, e, d, mst, diff, offset: i }); break; }
+      const mst = (s + d / 2) % 1440, diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
+      if (diff <= 30) { candidates.push({ s, e: (s + d) % 1440, d, mst, offset: i }); break; }
     }
   }
-  if (!candidates.length) { resultDiv.innerText = "適した時間帯が見つかりません。"; return; }
-  candidates.sort((a, b) => a.offset - b.offset || b.d - a.d);
-  candidates.slice(0, 3).forEach(c => {
-    const div = document.createElement("div");
-    div.textContent = `${minToTime(c.s)}〜${minToTime(c.e)} (${c.d}分 MST:${minToTime(c.mst)})`;
-    resultDiv.appendChild(div);
+  if (!candidates.length) { res.innerText = "適した時間帯が見つかりません。"; return; }
+  candidates.sort((a, b) => a.offset - b.offset || b.d - a.d).slice(0, 3).forEach(c => {
+    const div = document.createElement("div"); div.textContent = `${minToTime(c.s)}〜${minToTime(c.e)} (${c.d}分 MST:${minToTime(c.mst)})`; res.appendChild(div);
   });
 }
 
-function starSVG(count) {
-  let html = '<span class="star-group">';
-  for (let i = 1; i <= 3; i++) {
-    const fill = i <= count ? "#ffcc29" : "#cbd5e1";
-    html += `<svg width="24" height="24" viewBox="0 0 24 24" fill="${fill}"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
-  }
-  return html + '</span>';
-}
+const starSVG = count => `<span class="star-group">${[1,2,3].map(i => `<svg width="24" height="24" viewBox="0 0 24 24" fill="${i <= count ? "#ffcc29" : "#cbd5e1"}"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`).join("")}</span>`;
 
 function drawRhythmChart(dayEntries) {
-  const canvas = document.getElementById("rhythmChart");
-  const ctx = canvas.getContext("2d");
-  const logicalW = 760, logicalH = 360;
-  const dpr = Math.max(1, window.devicePixelRatio || 1);
-  if (canvas.width !== Math.round(logicalW * dpr) || canvas.height !== Math.round(logicalH * dpr)) {
-    canvas.width = Math.round(logicalW * dpr);
-    canvas.height = Math.round(logicalH * dpr);
+  const canvas = document.getElementById("rhythmChart"), ctx = canvas.getContext("2d");
+  const W = 760, H = 360, dpr = Math.max(1, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const padL = 62, padR = 20, padT = 44, padB = 20, plotW = W - padL - padR, plotH = H - padT - padB, colW = plotW / 7;
+  const toY = min => padT + (((min - 960 + 1440) % 1440) / 1440) * plotH;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let h = 16; h <= 40; h += 2) {
+    const y = padT + ((h - 16) / 24) * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(`${(h % 24).toString().padStart(2,"0")}:00`, padL - 8, y);
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, logicalW, logicalH);
-
-  const padL = 62, padR = 20, padT = 44, padB = 20;
-  const plotW = logicalW - padL - padR, plotH = logicalH - padT - padB;
-  const colW = plotW / 7;
-
-  const startAxis = 16 * 60;
-  const spanMin = 24 * 60;
-  const toY = min => padT + (((min - startAxis + 1440) % 1440) / spanMin) * plotH;
-
-  ctx.strokeStyle = "rgba(255,255,255,0.28)";
-  ctx.lineWidth = 1;
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 12px sans-serif";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
-
-  for (let hTick = 16; hTick <= 40; hTick += 2) {
-    const y = padT + ((hTick - 16) / 24) * plotH;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(logicalW - padR, y);
-    ctx.stroke();
-    ctx.fillText(`${(hTick % 24).toString().padStart(2,"0")}:00`, padL - 8, y);
-  }
-
   ctx.textAlign = "center";
-  dayLabels.forEach((lbl, i) => {
-    ctx.fillText(lbl, padL + colW * (i + 0.5), padT - 20);
-  });
+  dayLabels.forEach((lbl, i) => ctx.fillText(lbl, padL + colW * (i + 0.5), padT - 20));
 
   dayEntries.forEach(entry => {
-    const x = padL + colW * entry.dayIndex + colW * 0.2;
-    const bw = colW * 0.6;
+    const x = padL + colW * entry.dayIndex + colW * 0.2, bw = colW * 0.6;
+    ctx.fillStyle = "#67e8f9";
     entry.segments.forEach(seg => {
-      const y1 = toY(seg.start);
-      const y2 = toY(seg.end);
-      ctx.fillStyle = "#67e8f9";
-      if (y2 >= y1) {
-        ctx.fillRect(x, y1, bw, Math.max(4, y2 - y1));
-      } else {
-        ctx.fillRect(x, y1, bw, Math.max(4, (padT + plotH) - y1));
-        ctx.fillRect(x, padT, bw, Math.max(4, y2 - padT));
-      }
+      const y1 = toY(seg.start), y2 = toY(seg.end);
+      if (y2 >= y1) ctx.fillRect(x, y1, bw, Math.max(4, y2 - y1));
+      else { ctx.fillRect(x, y1, bw, Math.max(4, padT + plotH - y1)); ctx.fillRect(x, padT, bw, Math.max(4, y2 - padT)); }
     });
-    if (entry.mst != null) {
-      const my = toY(entry.mst);
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x - 2, my);
-      ctx.lineTo(x + bw + 2, my);
-      ctx.stroke();
-    }
+    if (entry.mst != null) { const my = toY(entry.mst); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 2, my); ctx.lineTo(x + bw + 2, my); ctx.stroke(); }
   });
 }
 
 function evaluateAll() {
-  let count = 0;
   const totals = [], msts = [], dayEntries = [];
   weekdays.forEach((day, i) => {
-    const s1 = timeToMin(document.getElementById(`${day}_s1`).value);
-    const w1 = timeToMin(document.getElementById(`${day}_w1`).value);
-    const s2 = timeToMin(document.getElementById(`${day}_s2`).value);
-    const w2 = timeToMin(document.getElementById(`${day}_w2`).value);
-    const d1 = s1 != null && w1 != null ? (w1 - s1 + 1440) % 1440 : 0;
-    const d2 = s2 != null && w2 != null ? (w2 - s2 + 1440) % 1440 : 0;
-    const total = d1 + d2;
-    const mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
-    const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0;
-    const score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
-
+    const s1 = timeToMin(document.getElementById(`${day}_s1`).value), w1 = timeToMin(document.getElementById(`${day}_w1`).value);
+    const s2 = timeToMin(document.getElementById(`${day}_s2`).value), w2 = timeToMin(document.getElementById(`${day}_w2`).value);
+    const d1 = s1 != null && w1 != null ? (w1 - s1 + 1440) % 1440 : 0, d2 = s2 != null && w2 != null ? (w2 - s2 + 1440) % 1440 : 0;
+    const total = d1 + d2, mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
+    const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0, score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
     document.getElementById(`${day}_total`).innerText = total > 0 ? `${Math.floor(total/60)}h${total%60}m` : "--h--m";
     document.getElementById(`${day}_mst`).innerText = mst != null ? minToTime(mst) : "--:--";
     document.getElementById(`${day}_score1`).innerText = d1 > 0 ? `${score1}点` : "--点";
     document.getElementById(`${day}_score2`).innerText = d2 > 0 ? `${score2}点` : "--点";
-
-    const segments = [];
-    if (d1 > 0) segments.push({ start: s1, end: w1 });
-    if (d2 > 0) segments.push({ start: s2, end: w2 });
-    dayEntries.push({ dayIndex: i, segments, mst });
-
-    if (total > 0 && mst != null) { count++; totals.push(total); msts.push(mst); }
+    dayEntries.push({ dayIndex: i, segments: [...(d1 > 0 ? [{ start: s1, end: w1 }] : []), ...(d2 > 0 ? [{ start: s2, end: w2 }] : [])], mst });
+    if (total > 0 && mst != null) { totals.push(total); msts.push(mst); }
   });
-
   drawRhythmChart(dayEntries);
-
-  if (count >= 3) {
-    const diffT = Math.max(...totals) - Math.min(...totals);
-    const diffM = Math.max(...msts) - Math.min(...msts);
-    const starT = diffT <= 150 ? 3 : diffT <= 180 ? 2 : 1;
-    const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : diffM <= 180 ? 1 : 0;
+  if (totals.length >= 3) {
+    const diffT = Math.max(...totals) - Math.min(...totals), diffM = Math.max(...msts) - Math.min(...msts);
     document.getElementById("weeklyStats").innerText = `睡眠時間差: ${(diffT/60).toFixed(1)}h (${diffT}分) / MST差: ${(diffM/60).toFixed(1)}h (${diffM}分)`;
-    document.getElementById("starRatings").innerHTML = `<span>合計時間: ${starSVG(starT)}</span><span>MST: ${starSVG(starM)}</span>`;
-  } else {
-    document.getElementById("weeklyStats").innerText = "";
-    document.getElementById("starRatings").innerHTML = "";
-  }
+    document.getElementById("starRatings").innerHTML = `<span>合計時間: ${starSVG(diffT <= 150 ? 3 : diffT <= 180 ? 2 : 1)}</span><span>MST: ${starSVG(diffM <= 120 ? 3 : diffM <= 150 ? 2 : diffM <= 180 ? 1 : 0)}</span>`;
+  } else { document.getElementById("weeklyStats").innerText = ""; document.getElementById("starRatings").innerHTML = ""; }
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[s]));
-}
-
-window.addEventListener("resize", () => evaluateAll());
+window.addEventListener("resize", evaluateAll);
 init();
 </script>
 </body>
