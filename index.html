@@ -20,7 +20,7 @@
       --border: #e1e8f2;
       --shadow: 0 4px 14px rgba(30, 64, 120, 0.06);
       --utouto: #f59e0b;
-      --suyasuya: #3b82f6;
+      --suyasuya: #38bdf8;
       --gussuri: #2c4a9e;
       --tokucho: #64748b;
       --danger: #ef4444;
@@ -84,21 +84,14 @@
       transition: all 0.15s ease;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
-    .tab-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
       box-shadow: 0 3px 8px rgba(45, 140, 255, 0.28);
     }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 0.75rem;
-    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 0.75rem; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
@@ -145,17 +138,9 @@
       box-shadow: 0 2px 6px rgba(45, 140, 255, 0.25);
     }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fecaca;
-    }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
     .btn-danger:hover { background: #fecaca; }
-    .btn-ok {
-      background: var(--ok);
-      color: #fff;
-      border-color: var(--ok);
-    }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     .btn-ok:hover { filter: brightness(0.95); }
     .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.74rem; }
     input, select {
@@ -183,10 +168,7 @@
       font-weight: 700;
       color: #1e40af;
     }
-    .dropzone.dragover, .dropzone:hover {
-      background: #ebf4ff;
-      border-color: var(--primary);
-    }
+    .dropzone.dragover, .dropzone:hover { background: #ebf4ff; border-color: var(--primary); }
     .progress-wrap {
       width: 100%;
       background: #e2ecf8;
@@ -232,7 +214,7 @@
       line-height: 1.2;
     }
     .bg-utouto { background: var(--utouto); }
-    .bg-suyasuya { background: var(--suyasuya); }
+    .bg-suyasuya { background: var(--suyasuya); color: #083344; }
     .bg-gussuri { background: var(--gussuri); }
     .bg-tokucho { background: var(--tokucho); }
     .bg-ok { background: var(--ok); }
@@ -252,38 +234,13 @@
       border-radius: 10px;
       overflow: hidden;
     }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.45rem 0.4rem;
-      text-align: center;
-    }
-    th {
-      background: #f0f6ff;
-      color: #1e3a5f;
-      font-weight: 700;
-      font-size: 0.76rem;
-    }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem; text-align: center; }
+    th { background: #f0f6ff; color: #1e3a5f; font-weight: 700; font-size: 0.76rem; }
     tr:last-child td { border-bottom: none; }
-    tr.border-row td {
-      background: var(--accent-soft);
-      font-weight: 700;
-      color: #7c5800;
-    }
+    tr.border-row td { background: var(--accent-soft); font-weight: 700; color: #7c5800; }
     .scroll-x { overflow-x: auto; }
-    .header-form {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .header-form label {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #334155;
-    }
+    .header-form { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
+    .header-form label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 700; color: #334155; }
     .day-block {
       margin: 0.7rem auto;
       background: var(--card-sub);
@@ -312,11 +269,7 @@
       margin-bottom: 0.28rem;
       gap: 0.25rem;
     }
-    .table-grid input[type="time"] {
-      width: 100%;
-      padding: 0.25rem 0.3rem;
-      font-size: 0.78rem;
-    }
+    .table-grid input[type="time"] { width: 100%; padding: 0.25rem 0.3rem; font-size: 0.78rem; }
     .stars {
       display: flex;
       justify-content: center;
@@ -345,25 +298,18 @@
       text-align: center;
       margin-top: 0.85rem;
     }
-    .row-actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .note {
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 400;
-    }
-    canvas#mstChart {
-      max-width: 100%;
+    .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .note { font-size: 0.76rem; color: var(--muted); font-weight: 400; }
+    canvas#rhythmChart {
+      width: 100%;
+      max-width: 760px;
+      height: 360px;
       margin: 0.85rem auto;
       display: block;
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.4rem;
+      background: #2b7de9;
+      border: 2px solid #1e63c4;
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
     }
     .api-bar {
       background: var(--card-sub);
@@ -398,7 +344,7 @@
           <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
           <label style="font-size:0.8rem; font-weight:700;">モデル:
             <select id="modelSelect">
-              <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </label>
@@ -406,7 +352,7 @@
 
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
           <div>ここにスクリーンショットを複数枚ドロップ、またはタップして選択</div>
-          <div class="note" style="margin-top:0.25rem;">JPG / PNG / WebP 対応・自動で適正サイズへリサイズして解析します</div>
+          <div class="note" style="margin-top:0.25rem;">JPG / PNG / WebP 対応・必要領域のみ切り抜いて高速解析します</div>
           <input type="file" id="fileInput" accept="image/*" multiple hidden />
         </div>
 
@@ -416,7 +362,7 @@
         </div>
 
         <div id="scanQueueActions" style="display:none; margin-top:0.65rem;" class="row-actions">
-          <button class="btn btn-ok" onclick="commitAllScanned()">すべて29件リストへ登録＆週間反映</button>
+          <button class="btn btn-ok" onclick="commitAllScanned()">すべてリストへ登録＆週間反映</button>
           <button class="btn btn-danger btn-sm" onclick="clearScanQueue()">候補をクリア</button>
         </div>
         <div id="scanResults"></div>
@@ -424,17 +370,17 @@
 
       <div class="card">
         <h2>手動登録フォーム</h2>
-        <div class="scan-grid">
+        <div class="scan-grid" id="manualFormGrid">
           <label>日付<input type="date" id="m_date" /></label>
           <label>就寝時刻<input type="time" id="m_start" /></label>
           <label>起床時刻<input type="time" id="m_end" /></label>
           <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="333" /></label>
-          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" value="0" /></label>
-          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" value="0" /></label>
-          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" value="0" /></label>
-          <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" value="0" /></label>
-          <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" value="0" /></label>
-          <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" value="0" /></label>
+          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" /></label>
+          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" /></label>
+          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" placeholder="" /></label>
+          <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" placeholder="" /></label>
+          <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" placeholder="" /></label>
+          <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" placeholder="" /></label>
           <label>結果タイプ
             <select id="m_result">
               <option value="とくちょうなし">とくちょうなし</option>
@@ -446,7 +392,8 @@
         </div>
         <div class="row-actions" style="margin-top:0.75rem;">
           <button class="btn" onclick="calcManualMinutes()">％から分数を自動計算</button>
-          <button class="btn btn-primary" onclick="addManualRecord()">29件リストへ登録＆週間反映</button>
+          <button class="btn btn-primary" onclick="addManualRecord()">リストへ登録＆週間反映</button>
+          <button class="btn" onclick="clearManualForm()">入力クリア</button>
         </div>
       </div>
 
@@ -542,17 +489,18 @@
 
       <div class="card">
         <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
-          <h2 style="margin:0;">週間スケジュール（月〜日）</h2>
+          <h2 style="margin:0;">週間スケジュール（最新月〜日・自動同期）</h2>
           <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">消去</button>
         </div>
+        <div id="weekRangeLabel" class="note" style="margin-bottom:0.4rem;"></div>
         <div id="daysContainer"></div>
       </div>
 
       <div class="card" style="text-align:center;">
-        <h2>週の統計とMSTグラフ</h2>
+        <h2>睡眠リズム（1週間のまとめグラフ）</h2>
         <button class="btn btn-primary" onclick="evaluateAll()">週の評価</button>
         <div id="weeklyStats" style="margin-top:0.6rem; font-weight:700; color:#1e3a5f;"></div>
-        <canvas id="mstChart" height="320"></canvas>
+        <canvas id="rhythmChart" width="760" height="360"></canvas>
         <div class="stars" id="starRatings"></div>
       </div>
     </section>
@@ -575,7 +523,7 @@ function init() {
 
   try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { records = []; }
   buildWeekUI();
-  loadWeekSchedule();
+  syncWeekFromLatestRecords(false);
   setupTabs();
   setupDropzone();
   renderAll();
@@ -596,7 +544,10 @@ function setupTabs() {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      if (btn.dataset.tab === "week") evaluateAll();
+      if (btn.dataset.tab === "week") {
+        syncWeekFromLatestRecords(true);
+        evaluateAll();
+      }
     });
   });
 }
@@ -629,7 +580,6 @@ function resizeImageToBase64(file, maxSide = 880) {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
-        // ポケモン写真・下部グラフ領域を省いた「上部日付＋数値・%帯」を抽出
         const topH = Math.round(h * 0.14);
         const midY = Math.round(h * 0.42);
         const midH = Math.round(h * 0.28);
@@ -645,11 +595,7 @@ function resizeImageToBase64(file, maxSide = 880) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, w, topH, 0, 0, w * scale, topH * scale);
-        ctx.drawImage(
-          img,
-          0, midY, w, midH,
-          0, (topH + gap) * scale, w * scale, midH * scale
-        );
+        ctx.drawImage(img, 0, midY, w, midH, 0, (topH + gap) * scale, w * scale, midH * scale);
 
         const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
         resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
@@ -660,7 +606,6 @@ function resizeImageToBase64(file, maxSide = 880) {
   });
 }
 
-
 function extractJsonObject(text) {
   const cleaned = text.replace(/```json|```/gi, "").trim();
   try { return JSON.parse(cleaned); } catch {}
@@ -670,55 +615,35 @@ function extractJsonObject(text) {
 }
 
 function makeId() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
   return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
 }
 
 async function callGeminiOCR(apiKey, model, base64, mimeType, retries = 2) {
   const prompt = `あなたはPokémon Sleepの睡眠リサーチ詳細画面のスクリーンショット解析器です。
-画像から以下の項目を読み取り、必ずJSONオブジェクトのみを返してください。余計な説明やマークダウンは不要です。
+画像から以下の項目を読み取り、必ずJSONオブジェクトのみを返してください。
 {
-  "date": "YYYY-MM-DD（不明なら空文字）",
-  "start": "HH:MM（就寝時刻 24時間表記、不明なら空文字）",
-  "end": "HH:MM（起床時刻 24時間表記、不明なら空文字）",
-  "totalMinutes": 合計睡眠分数(整数),
+  "date": "YYYY-MM-DD",
+  "start": "HH:MM",
+  "end": "HH:MM",
+  "totalMinutes": 合計睡眠分数,
   "utoutoPct": うとうとの整数パーセント,
   "suyasuyaPct": すやすやの整数パーセント,
   "gussuriPct": ぐっすりの整数パーセント,
   "resultType": "うとうと" | "すやすや" | "ぐっすり" | "とくちょうなし"
 }`;
-
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const body = {
-    contents: [{
-      parts: [
-        { text: prompt },
-        { inline_data: { mime_type: mimeType, data: base64 } }
-      ]
-    }],
-    generationConfig: {
-      temperature: 0.1,
-      responseMimeType: "application/json"
-    }
+    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
   };
-
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
-      }
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 180)}`);
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      return extractJsonObject(text);
+      return extractJsonObject(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
     } catch (err) {
       lastErr = err;
       if (attempt < retries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
@@ -743,10 +668,7 @@ function pctToMinutes(total, uPct, sPct, gPct) {
 async function handleFiles(files) {
   const apiKey = document.getElementById("apiKeyInput").value.trim();
   const model = document.getElementById("modelSelect").value;
-  if (!apiKey) {
-    alert("先にGemini APIキーを入力・保存してください。");
-    return;
-  }
+  if (!apiKey) { alert("先にGemini APIキーを入力・保存してください。"); return; }
   const imageFiles = files.filter(f => f.type.startsWith("image/"));
   if (!imageFiles.length) return;
 
@@ -763,30 +685,15 @@ async function handleFiles(files) {
       const { base64, mimeType } = await resizeImageToBase64(file);
       const parsed = await callGeminiOCR(apiKey, model, base64, mimeType);
       const total = Number(parsed.totalMinutes) || 0;
-      const uPct = Number(parsed.utoutoPct) || 0;
-      const sPct = Number(parsed.suyasuyaPct) || 0;
-      const gPct = Number(parsed.gussuriPct) || 0;
-      const mins = pctToMinutes(total, uPct, sPct, gPct);
+      const mins = pctToMinutes(total, Number(parsed.utoutoPct) || 0, Number(parsed.suyasuyaPct) || 0, Number(parsed.gussuriPct) || 0);
       scanQueue.push({
-        id: makeId(),
-        fileName: file.name,
-        ok: true,
-        date: parsed.date || "",
-        start: parsed.start || "",
-        end: parsed.end || "",
-        total,
-        uPct, sPct, gPct,
-        uMin: mins.u, sMin: mins.s, gMin: mins.g,
-        resultType: ["うとうと","すやすや","ぐっすり","とくちょうなし"].includes(parsed.resultType)
-          ? parsed.resultType : "とくちょうなし"
+        id: makeId(), fileName: file.name, ok: true,
+        date: parsed.date || "", start: parsed.start || "", end: parsed.end || "",
+        total, uMin: mins.u, sMin: mins.s, gMin: mins.g,
+        resultType: ["うとうと","すやすや","ぐっすり","とくちょうなし"].includes(parsed.resultType) ? parsed.resultType : "とくちょうなし"
       });
     } catch (err) {
-      scanQueue.push({
-        id: makeId(),
-        fileName: file.name,
-        ok: false,
-        error: err.message
-      });
+      scanQueue.push({ id: makeId(), fileName: file.name, ok: false, error: err.message });
     }
     renderScanQueue();
   }
@@ -834,36 +741,25 @@ function renderScanQueue() {
   }).join("");
 }
 
-function removeScanItem(idx) {
-  scanQueue.splice(idx, 1);
-  renderScanQueue();
-}
-
-function clearScanQueue() {
-  scanQueue = [];
-  renderScanQueue();
-  document.getElementById("scanProgressWrap").style.display = "none";
-}
+function removeScanItem(idx) { scanQueue.splice(idx, 1); renderScanQueue(); }
+function clearScanQueue() { scanQueue = []; renderScanQueue(); document.getElementById("scanProgressWrap").style.display = "none"; }
 
 function commitSingleScan(idx) {
   const item = scanQueue[idx];
   if (!item || !item.ok) return;
   pushRecord(item);
-  reflectToWeekSchedule(item.date, item.start, item.end);
   scanQueue.splice(idx, 1);
   renderScanQueue();
+  syncWeekFromLatestRecords(true);
   renderAll();
   evaluateAll();
 }
 
 function commitAllScanned() {
-  const valid = scanQueue.filter(i => i.ok);
-  valid.forEach(item => {
-    pushRecord(item);
-    reflectToWeekSchedule(item.date, item.start, item.end);
-  });
+  scanQueue.filter(i => i.ok).forEach(item => pushRecord(item));
   scanQueue = scanQueue.filter(i => !i.ok);
   renderScanQueue();
+  syncWeekFromLatestRecords(true);
   renderAll();
   evaluateAll();
 }
@@ -881,20 +777,24 @@ function pushRecord(item) {
     gMin: Math.max(0, Number(item.gMin) || 0),
     resultType: item.resultType || "とくちょうなし"
   });
-  records.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  records.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.start || "").localeCompare(b.start || ""));
   if (records.length > MAX_RECORDS) records = records.slice(records.length - MAX_RECORDS);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
 }
 
 function calcManualMinutes() {
   const total = Number(document.getElementById("m_total").value) || 0;
-  const u = Number(document.getElementById("m_u_pct").value) || 0;
-  const s = Number(document.getElementById("m_s_pct").value) || 0;
-  const g = Number(document.getElementById("m_g_pct").value) || 0;
-  const m = pctToMinutes(total, u, s, g);
+  const m = pctToMinutes(total, Number(document.getElementById("m_u_pct").value) || 0, Number(document.getElementById("m_s_pct").value) || 0, Number(document.getElementById("m_g_pct").value) || 0);
   document.getElementById("m_u_min").value = m.u;
   document.getElementById("m_s_min").value = m.s;
   document.getElementById("m_g_min").value = m.g;
+}
+
+function clearManualForm() {
+  ["m_date","m_start","m_end","m_total","m_u_pct","m_s_pct","m_g_pct","m_u_min","m_s_min","m_g_min"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("m_result").value = "とくちょうなし";
 }
 
 function addManualRecord() {
@@ -911,7 +811,7 @@ function addManualRecord() {
   if (item.total <= 0) item.total = item.uMin + item.sMin + item.gMin;
   if (item.total <= 0) { alert("合計分数または各タイプ分数を入力してください。"); return; }
   pushRecord(item);
-  reflectToWeekSchedule(item.date, item.start, item.end);
+  syncWeekFromLatestRecords(true);
   renderAll();
   evaluateAll();
 }
@@ -919,14 +819,18 @@ function addManualRecord() {
 function deleteRecord(id) {
   records = records.filter(r => r.id !== id);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  syncWeekFromLatestRecords(true);
   renderAll();
+  evaluateAll();
 }
 
 function clearAllRecords() {
   if (!confirm("保存済みの全データを削除しますか？")) return;
   records = [];
   localStorage.setItem(STORAGE_KEY, "[]");
+  syncWeekFromLatestRecords(true);
   renderAll();
+  evaluateAll();
 }
 
 function exportJSON() {
@@ -947,7 +851,9 @@ function importJSON(e) {
       if (!Array.isArray(data)) throw new Error("配列形式ではありません");
       records = data.slice(-MAX_RECORDS);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      syncWeekFromLatestRecords(true);
       renderAll();
+      evaluateAll();
     } catch (err) {
       alert("読み込みエラー: " + err.message);
     }
@@ -956,16 +862,11 @@ function importJSON(e) {
   e.target.value = "";
 }
 
-function ratio(min, total) {
-  return total > 0 ? (min / total) * 100 : 0;
-}
+function ratio(min, total) { return total > 0 ? (min / total) * 100 : 0; }
 
 function getBorderRatio(typeKey) {
   const minKey = typeKey + "Min";
-  const vals = records
-    .filter(r => r[minKey] > 0 && r.total > 0)
-    .map(r => ratio(r[minKey], r.total))
-    .sort((a, b) => b - a);
+  const vals = records.filter(r => r[minKey] > 0 && r.total > 0).map(r => ratio(r[minKey], r.total)).sort((a, b) => b - a);
   if (vals.length === 0) return null;
   if (vals.length < 10) return 0;
   return vals[9];
@@ -975,9 +876,7 @@ function renderAll() {
   document.getElementById("recordCount").textContent = records.length;
   const tbody = document.getElementById("recordsTbody");
   tbody.innerHTML = records.slice().reverse().map(r => {
-    const cls = r.resultType === "うとうと" ? "bg-utouto"
-      : r.resultType === "すやすや" ? "bg-suyasuya"
-      : r.resultType === "ぐっすり" ? "bg-gussuri" : "bg-tokucho";
+    const cls = r.resultType === "うとうと" ? "bg-utouto" : r.resultType === "すやすや" ? "bg-suyasuya" : r.resultType === "ぐっすり" ? "bg-gussuri" : "bg-tokucho";
     return `<tr>
       <td>${r.date || "-"}</td>
       <td>${r.start || "--:--"}〜${r.end || "--:--"}</td>
@@ -989,7 +888,6 @@ function renderAll() {
       <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">削除</button></td>
     </tr>`;
   }).join("");
-
   renderRankings();
   updateSimulator();
 }
@@ -1014,22 +912,15 @@ function renderRankings() {
     let rows = sorted.slice(0, 12).map((item, idx) => {
       const isZero = item.min === 0;
       const isBorder = !isZero && border !== null && border > 0 && Math.abs(item.pct - border) < 1e-6;
-      const rankLabel = isZero ? "候補外" : `${idx + 1}位`;
       return `<tr class="${isBorder ? "border-row" : ""}">
-        <td>${rankLabel}</td>
+        <td>${isZero ? "候補外" : `${idx + 1}位`}</td>
         <td>${item.date}</td>
         <td>${item.min} / ${item.total}分</td>
         <td>${item.pct.toFixed(2)}%</td>
       </tr>`;
     }).join("");
     if (!rows) rows = `<tr><td colspan="4" class="note">データがありません</td></tr>`;
-    return `<div>
-      <h3><span class="badge ${t.cls}">${t.name}</span> 上位ランキング</h3>
-      <table>
-        <thead><tr><th>順位</th><th>日付</th><th>分数</th><th>割合</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>`;
+    return `<div><h3><span class="badge ${t.cls}">${t.name}</span> 上位ランキング</h3><table><thead><tr><th>順位</th><th>日付</th><th>分数</th><th>割合</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
 }
 
@@ -1041,7 +932,6 @@ function updateSimulator() {
   renderSimThresholds(totalMin);
   evaluateSimSliders(totalMin);
 }
-
 function onSimTotalMinChange() {
   const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
   document.getElementById("simScore").value = Math.min(100, Math.max(1, Math.round(totalMin / 5.1)));
@@ -1049,62 +939,29 @@ function onSimTotalMinChange() {
   renderSimThresholds(totalMin);
   evaluateSimSliders(totalMin);
 }
-
 function syncSliderMax(totalMin) {
-  ["u","s","g"].forEach(k => {
-    const el = document.getElementById("sl_" + k);
-    el.max = totalMin;
-    if (+el.value > totalMin) el.value = totalMin;
-  });
+  ["u","s","g"].forEach(k => { const el = document.getElementById("sl_" + k); el.max = totalMin; if (+el.value > totalMin) el.value = totalMin; });
 }
-
-function onSliderInput() {
-  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
-  evaluateSimSliders(totalMin);
-}
+function onSliderInput() { evaluateSimSliders(Math.max(1, Number(document.getElementById("simTotalMin").value) || 510)); }
 
 function renderSimThresholds(totalMin) {
-  const types = [
-    { key: "u", name: "うとうと", cls: "bg-utouto" },
-    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
-    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
-  ];
+  const types = [{ key: "u", name: "うとうと", cls: "bg-utouto" }, { key: "s", name: "すやすや", cls: "bg-suyasuya" }, { key: "g", name: "ぐっすり", cls: "bg-gussuri" }];
   const rows = types.map(t => {
     const b = getBorderRatio(t.key);
-    let needPct = "-", needMin = "-";
-    if (b === null || b === 0) {
-      needPct = "0%超";
-      needMin = "1分以上";
-    } else {
-      const m = Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9));
-      needPct = `${b.toFixed(2)}%以上`;
-      needMin = `${m}分以上`;
-    }
-    return `<tr>
-      <td><span class="badge ${t.cls}">${t.name}</span></td>
-      <td>${needPct}</td>
-      <td>${needMin}（合計${totalMin}分中）</td>
-    </tr>`;
+    const needPct = (b === null || b === 0) ? "0%超" : `${b.toFixed(2)}%以上`;
+    const needMin = (b === null || b === 0) ? "1分以上" : `${Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9))}分以上`;
+    return `<tr><td><span class="badge ${t.cls}">${t.name}</span></td><td>${needPct}</td><td>${needMin}（合計${totalMin}分中）</td></tr>`;
   }).join("");
-  document.getElementById("simThresholdBox").innerHTML = `
-    <table>
-      <thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>`;
+  document.getElementById("simThresholdBox").innerHTML = `<table><thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function evaluateSimSliders(totalMin) {
-  const u = +document.getElementById("sl_u").value;
-  const s = +document.getElementById("sl_s").value;
-  const g = +document.getElementById("sl_g").value;
-  const sum = u + s + g;
-  const base = sum > 0 ? sum : totalMin;
-
+  const u = +document.getElementById("sl_u").value, s = +document.getElementById("sl_s").value, g = +document.getElementById("sl_g").value;
+  const sum = u + s + g, base = sum > 0 ? sum : totalMin;
   document.getElementById("lbl_u").textContent = `${u}分 (${ratio(u, base).toFixed(2)}%)`;
   document.getElementById("lbl_s").textContent = `${s}分 (${ratio(s, base).toFixed(2)}%)`;
   document.getElementById("lbl_g").textContent = `${g}分 (${ratio(g, base).toFixed(2)}%)`;
-  document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分` + (sum !== totalMin ? "（現在値合計を分母として割合計算）" : "");
-
+  document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分`;
   const candidates = [];
   [["u","うとうと"],["s","すやすや"],["g","ぐっすり"]].forEach(([k, name]) => {
     const val = k === "u" ? u : k === "s" ? s : g;
@@ -1112,29 +969,60 @@ function evaluateSimSliders(totalMin) {
     const b = getBorderRatio(k);
     if (b === null || b === 0 || ratio(val, base) + 1e-9 >= b) candidates.push(name);
   });
-
-  let verdict = "";
-  if (candidates.length === 0) verdict = "とくちょうなし";
-  else if (candidates.length === 1) verdict = `${candidates[0]}（確定）`;
-  else verdict = `${candidates.join(" / ")} から均等ランダム抽選`;
-
-  document.getElementById("simResult").innerHTML =
-    `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:800; color:#1971d8; margin-top:0.2rem;">判定: ${verdict}</div>`;
+  const verdict = candidates.length === 0 ? "とくちょうなし" : candidates.length === 1 ? `${candidates[0]}（確定）` : `${candidates.join(" / ")} から均等ランダム抽選`;
+  document.getElementById("simResult").innerHTML = `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:800; color:#1971d8; margin-top:0.2rem;">判定: ${verdict}</div>`;
 }
 
-function timeToMin(t) {
-  if (!t) return null;
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
+function timeToMin(t) { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+function minToTime(min) { min = (min + 1440) % 1440; return `${Math.floor(min/60).toString().padStart(2,"0")}:${Math.floor(min%60).toString().padStart(2,"0")}`; }
+function focusNext(current, nextId) { if (current.value) document.getElementById(nextId).focus(); }
+
+function getMondayStr(dateStr) {
+  const dt = new Date(dateStr + "T00:00:00");
+  if (isNaN(dt.getTime())) return null;
+  const jsDay = dt.getDay();
+  const diff = jsDay === 0 ? -6 : 1 - jsDay;
+  dt.setDate(dt.getDate() + diff);
+  return dt.toISOString().slice(0, 10);
 }
-function minToTime(min) {
-  min = (min + 1440) % 1440;
-  const h = Math.floor(min / 60).toString().padStart(2, "0");
-  const m = Math.floor(min % 60).toString().padStart(2, "0");
-  return `${h}:${m}`;
-}
-function focusNext(current, nextId) {
-  if (current.value) document.getElementById(nextId).focus();
+
+function syncWeekFromLatestRecords(persist) {
+  const valid = records.filter(r => r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.start && r.end);
+  const labelEl = document.getElementById("weekRangeLabel");
+  if (!valid.length) {
+    if (labelEl) labelEl.textContent = "対象週: データなし";
+    return;
+  }
+  const latestDate = valid.map(r => r.date).sort().slice(-1)[0];
+  const mondayStr = getMondayStr(latestDate);
+  const monDt = new Date(mondayStr + "T00:00:00");
+  const sunDt = new Date(monDt);
+  sunDt.setDate(monDt.getDate() + 6);
+  const sundayStr = sunDt.toISOString().slice(0, 10);
+
+  // 新しい週の月曜日以降のデータのみ抽出（前週の曜日は破棄）
+  const weekRecs = valid.filter(r => r.date >= mondayStr && r.date <= sundayStr);
+  const byDay = {};
+  weekdays.forEach(d => byDay[d] = []);
+  weekRecs.forEach(r => {
+    const dt = new Date(r.date + "T00:00:00");
+    const idx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+    byDay[weekdays[idx]].push(r);
+  });
+
+  const data = {};
+  weekdays.forEach(d => {
+    const list = byDay[d].slice(0, 2);
+    data[d] = {
+      s1: list[0]?.start || "",
+      w1: list[0]?.end || "",
+      s2: list[1]?.start || "",
+      w2: list[1]?.end || ""
+    };
+    ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = data[d][k]; });
+  });
+  if (persist) localStorage.setItem(WEEK_KEY, JSON.stringify(data));
+  if (labelEl) labelEl.textContent = `対象週: ${mondayStr}（月）〜 ${sundayStr}（日） / ${weekRecs.length}件反映`;
 }
 
 function buildWeekUI() {
@@ -1167,49 +1055,9 @@ function buildWeekUI() {
 function saveWeekSchedule() {
   const data = {};
   weekdays.forEach(d => {
-    data[d] = {
-      s1: document.getElementById(`${d}_s1`).value,
-      w1: document.getElementById(`${d}_w1`).value,
-      s2: document.getElementById(`${d}_s2`).value,
-      w2: document.getElementById(`${d}_w2`).value
-    };
+    data[d] = { s1: document.getElementById(`${d}_s1`).value, w1: document.getElementById(`${d}_w1`).value, s2: document.getElementById(`${d}_s2`).value, w2: document.getElementById(`${d}_w2`).value };
   });
   localStorage.setItem(WEEK_KEY, JSON.stringify(data));
-}
-
-function loadWeekSchedule() {
-  try {
-    const data = JSON.parse(localStorage.getItem(WEEK_KEY) || "{}");
-    weekdays.forEach(d => {
-      if (!data[d]) return;
-      ["s1","w1","s2","w2"].forEach(k => {
-        if (data[d][k]) document.getElementById(`${d}_${k}`).value = data[d][k];
-      });
-    });
-  } catch {}
-}
-
-function reflectToWeekSchedule(dateStr, start, end) {
-  if (!dateStr || !start || !end) return;
-  const dt = new Date(dateStr + "T00:00:00");
-  if (isNaN(dt.getTime())) return;
-  const jsDay = dt.getDay();
-  const idx = jsDay === 0 ? 6 : jsDay - 1;
-  const day = weekdays[idx];
-  const s1El = document.getElementById(`${day}_s1`);
-  const w1El = document.getElementById(`${day}_w1`);
-  const s2El = document.getElementById(`${day}_s2`);
-  const w2El = document.getElementById(`${day}_w2`);
-  if (!s1El.value && !w1El.value) {
-    s1El.value = start;
-    w1El.value = end;
-  } else if (s1El.value === start && w1El.value === end) {
-    return;
-  } else {
-    s2El.value = start;
-    w2El.value = end;
-  }
-  saveWeekSchedule();
 }
 
 function clearWeekSchedule() {
@@ -1223,7 +1071,7 @@ function clearWeekSchedule() {
   document.getElementById("weeklyStats").innerText = "";
   document.getElementById("starRatings").innerHTML = "";
   localStorage.removeItem(WEEK_KEY);
-  Chart.getChart("mstChart")?.destroy();
+  drawRhythmChart([]);
 }
 
 function suggestSleepTime() {
@@ -1232,27 +1080,17 @@ function suggestSleepTime() {
   const targetMST = timeToMin(document.getElementById("targetMST").value);
   const resultDiv = document.getElementById("suggestionResult");
   resultDiv.innerHTML = "";
-  if (start == null || isNaN(duration) || targetMST == null) {
-    resultDiv.innerText = "入力が不完全です。";
-    return;
-  }
+  if (start == null || isNaN(duration) || targetMST == null) { resultDiv.innerText = "入力が不完全です。"; return; }
   const candidates = [];
   for (let i = 0; i <= 300; i += 5) {
     const s = (start + i) % 1440;
     for (let d = duration; d >= 30; d -= 5) {
-      const e = (s + d) % 1440;
-      const mst = (s + d / 2) % 1440;
+      const e = (s + d) % 1440, mst = (s + d / 2) % 1440;
       const diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
-      if (diff <= 30) {
-        candidates.push({ s, e, d, mst, diff, offset: i });
-        break;
-      }
+      if (diff <= 30) { candidates.push({ s, e, d, mst, diff, offset: i }); break; }
     }
   }
-  if (!candidates.length) {
-    resultDiv.innerText = "適した時間帯が見つかりません。";
-    return;
-  }
+  if (!candidates.length) { resultDiv.innerText = "適した時間帯が見つかりません。"; return; }
   candidates.sort((a, b) => a.offset - b.offset || b.d - a.d);
   candidates.slice(0, 3).forEach(c => {
     const div = document.createElement("div");
@@ -1270,9 +1108,76 @@ function starSVG(count) {
   return html + '</span>';
 }
 
+function drawRhythmChart(dayEntries) {
+  const canvas = document.getElementById("rhythmChart");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 62, padR = 20, padT = 44, padB = 20;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const colW = plotW / 7;
+
+  // 背景グリッド（16:00〜翌16:00＝960分表示でスクショに近い見栄え）
+  const startAxis = 16 * 60; // 960
+  const spanMin = 24 * 60;   // 1440
+  const toY = min => {
+    let rel = (min - startAxis + 1440) % 1440;
+    return padT + (rel / spanMin) * plotH;
+  };
+
+  ctx.strokeStyle = "rgba(255,255,255,0.28)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+
+  for (let hTick = 16; hTick <= 40; hTick += 2) {
+    const min = (hTick % 24) * 60;
+    const y = padT + ((hTick - 16) / 24) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+    ctx.fillText(`${(hTick % 24).toString().padStart(2,"0")}:00`, padL - 8, y);
+  }
+
+  ctx.textAlign = "center";
+  dayLabels.forEach((lbl, i) => {
+    ctx.fillText(lbl, padL + colW * (i + 0.5), padT - 20);
+  });
+
+  // 睡眠バーとMST横線（スクショ同等の水色＋白線）
+  dayEntries.forEach(entry => {
+    const x = padL + colW * entry.dayIndex + colW * 0.2;
+    const bw = colW * 0.6;
+    entry.segments.forEach(seg => {
+      const y1 = toY(seg.start);
+      const y2 = toY(seg.end);
+      ctx.fillStyle = "#67e8f9";
+      if (y2 >= y1) {
+        ctx.fillRect(x, y1, bw, Math.max(4, y2 - y1));
+      } else {
+        ctx.fillRect(x, y1, bw, Math.max(4, (padT + plotH) - y1));
+        ctx.fillRect(x, padT, bw, Math.max(4, y2 - padT));
+      }
+    });
+    if (entry.mst != null) {
+      const my = toY(entry.mst);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, my);
+      ctx.lineTo(x + bw + 2, my);
+      ctx.stroke();
+    }
+  });
+}
+
 function evaluateAll() {
   let count = 0;
-  const totals = [], msts = [], labelsUsed = [];
+  const totals = [], msts = [], dayEntries = [];
   weekdays.forEach((day, i) => {
     const s1 = timeToMin(document.getElementById(`${day}_s1`).value);
     const w1 = timeToMin(document.getElementById(`${day}_w1`).value);
@@ -1284,42 +1189,29 @@ function evaluateAll() {
     const mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
     const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0;
     const score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
+
     document.getElementById(`${day}_total`).innerText = total > 0 ? `${Math.floor(total/60)}h${total%60}m` : "--h--m";
     document.getElementById(`${day}_mst`).innerText = mst != null ? minToTime(mst) : "--:--";
     document.getElementById(`${day}_score1`).innerText = d1 > 0 ? `${score1}点` : "--点";
     document.getElementById(`${day}_score2`).innerText = d2 > 0 ? `${score2}点` : "--点";
-    if (total > 0 && mst != null) {
-      count++;
-      totals.push(total);
-      msts.push(mst);
-      labelsUsed.push(dayLabels[i]);
-    }
+
+    const segments = [];
+    if (d1 > 0) segments.push({ start: s1, end: w1 });
+    if (d2 > 0) segments.push({ start: s2, end: w2 });
+    dayEntries.push({ dayIndex: i, segments, mst });
+
+    if (total > 0 && mst != null) { count++; totals.push(total); msts.push(mst); }
   });
 
-  const ctx = document.getElementById("mstChart").getContext("2d");
-  Chart.getChart("mstChart")?.destroy();
-  new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels: labelsUsed,
-      datasets: [{ label: "MST", data: msts, backgroundColor: "#60a5fa", borderColor: "#2d8cff", borderWidth: 1, borderRadius: 6 }]
-    },
-    options: {
-      scales: {
-        y: { min: 0, max: 1440, ticks: { callback: v => minToTime(v) } }
-      }
-    }
-  });
+  drawRhythmChart(dayEntries);
 
   if (count >= 3) {
     const diffT = Math.max(...totals) - Math.min(...totals);
     const diffM = Math.max(...msts) - Math.min(...msts);
-    const starT = diffT <= 120 ? 3 : diffT <= 180 ? 2 : 1;
-    const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : 1;
-    document.getElementById("weeklyStats").innerText =
-      `睡眠時間差: ${(diffT/60).toFixed(1)}h / MST差: ${(diffM/60).toFixed(1)}h`;
-    document.getElementById("starRatings").innerHTML =
-      `<span>合計時間: ${starSVG(starT)}</span><span>MST: ${starSVG(starM)}</span>`;
+    const starT = diffT <= 150 ? 3 : diffT <= 180 ? 2 : 1;
+    const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : diffM <= 180 ? 1 : 0;
+    document.getElementById("weeklyStats").innerText = `睡眠時間差: ${(diffT/60).toFixed(1)}h (${diffT}分) / MST差: ${(diffM/60).toFixed(1)}h (${diffM}分)`;
+    document.getElementById("starRatings").innerHTML = `<span>合計時間: ${starSVG(starT)}</span><span>MST: ${starSVG(starM)}</span>`;
   } else {
     document.getElementById("weeklyStats").innerText = "";
     document.getElementById("starRatings").innerHTML = "";
