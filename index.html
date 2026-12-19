@@ -384,10 +384,10 @@
           <label>日付<input type="date" id="m_date" /></label>
           <label>就寝時刻<input type="time" id="m_start" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
           <label>起床時刻<input type="time" id="m_end" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
-          <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="" /></label>
-          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" /></label>
-          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" /></label>
-          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" placeholder="" /></label>
+          <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
+          <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" placeholder="" oninput="calcManualMinutes()" onchange="calcManualMinutes()" /></label>
           <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" placeholder="" /></label>
           <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" placeholder="" /></label>
           <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" placeholder="" /></label>
@@ -401,7 +401,6 @@
           </label>
         </div>
         <div class="row-actions" style="margin-top:0.75rem;">
-          <button class="btn" onclick="calcManualMinutes()">％から分数を自動計算</button>
           <button class="btn btn-primary" onclick="addManualRecord()">リストへ登録＆週間反映</button>
           <button class="btn" onclick="clearManualForm()">入力クリア</button>
         </div>
@@ -685,6 +684,7 @@ function autoCalcManualTotal() {
   if (s == null || e == null) return;
   const diff = (e - s + 1440) % 1440;
   document.getElementById("m_total").value = diff > 0 ? diff : 1440;
+  calcManualMinutes();
 }
 
 function normalizeDeepSleepCap(item) {
@@ -830,7 +830,11 @@ function pushRecord(item) {
 
 function calcManualMinutes() {
   const total = Number(document.getElementById("m_total").value) || 0;
-  const m = pctToMinutes(total, Number(document.getElementById("m_u_pct").value) || 0, Number(document.getElementById("m_s_pct").value) || 0, Number(document.getElementById("m_g_pct").value) || 0);
+  const uPctRaw = document.getElementById("m_u_pct").value;
+  const sPctRaw = document.getElementById("m_s_pct").value;
+  const gPctRaw = document.getElementById("m_g_pct").value;
+  if (total <= 0 || (uPctRaw === "" && sPctRaw === "" && gPctRaw === "")) return;
+  const m = pctToMinutes(total, Number(uPctRaw) || 0, Number(sPctRaw) || 0, Number(gPctRaw) || 0);
   document.getElementById("m_u_min").value = m.u;
   document.getElementById("m_s_min").value = m.s;
   document.getElementById("m_g_min").value = m.g;
