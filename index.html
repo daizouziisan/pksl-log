@@ -398,8 +398,8 @@
           <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
           <label style="font-size:0.8rem; font-weight:700;">モデル:
             <select id="modelSelect">
-              <option value="gemini-3.5-lite">gemini-3.5-lite</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </label>
         </div>
@@ -543,4 +543,777 @@
       <div class="card">
         <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
           <h2 style="margin:0;">週間スケジュール（月〜日）</h2>
-          <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule
+          <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">消去</button>
+        </div>
+        <div id="daysContainer"></div>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <h2>週の統計とMSTグラフ</h2>
+        <button class="btn btn-primary" onclick="evaluateAll()">週の評価</button>
+        <div id="weeklyStats" style="margin-top:0.6rem; font-weight:700; color:#1e3a5f;"></div>
+        <canvas id="mstChart" height="320"></canvas>
+        <div class="stars" id="starRatings"></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const STORAGE_KEY = "sleep_records_29_v1";
+const WEEK_KEY = "sleep_week_schedule_v1";
+const API_KEY_STORAGE = "gemini_api_key_v1";
+const MAX_RECORDS = 29;
+const weekdays = ["mon","tue","wed","thu","fri","sat","sun"];
+const dayLabels = ["月","火","水","木","金","土","日"];
+
+let records = [];
+let scanQueue = [];
+
+function init() {
+  const savedKey = localStorage.getItem(API_KEY_STORAGE);
+  if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
+
+  try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { records = []; }
+  buildWeekUI();
+  loadWeekSchedule();
+  setupTabs();
+  setupDropzone();
+  renderAll();
+  updateSimulator();
+  evaluateAll();
+}
+
+function saveApiKey() {
+  const k = document.getElementById("apiKeyInput").value.trim();
+  localStorage.setItem(API_KEY_STORAGE, k);
+  alert(k ? "APIキーを保存しました。" : "APIキーをクリアしました。");
+}
+
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "week") evaluateAll();
+    });
+  });
+}
+
+function setupDropzone() {
+  const dz = document.getElementById("dropzone");
+  const fi = document.getElementById("fileInput");
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
+  });
+  fi.addEventListener("change", e => {
+    if (e.target.files?.length) handleFiles(Array.from(e.target.files));
+    fi.value = "";
+  });
+}
+
+function resizeImageToBase64(file, maxSide = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("ファイル読み込み失敗"));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("画像デコード失敗"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const ratio = Math.min(maxSide / width, maxSide / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function extractJsonObject(text) {
+  const cleaned = text.replace(/```json|```/gi, "").trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (m) return JSON.parse(m[0]);
+  throw new Error("JSONの抽出に失敗しました");
+}
+
+function makeId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+}
+
+async function callGeminiOCR(apiKey, model, base64, mimeType, retries = 2) {
+  const prompt = `あなたはPokémon Sleepの睡眠リサーチ詳細画面のスクリーンショット解析器です。
+画像から以下の項目を読み取り、必ずJSONオブジェクトのみを返してください。余計な説明やマークダウンは不要です。
+{
+  "date": "YYYY-MM-DD（不明なら空文字）",
+  "start": "HH:MM（就寝時刻 24時間表記、不明なら空文字）",
+  "end": "HH:MM（起床時刻 24時間表記、不明なら空文字）",
+  "totalMinutes": 合計睡眠分数(整数),
+  "utoutoPct": うとうとの整数パーセント,
+  "suyasuyaPct": すやすやの整数パーセント,
+  "gussuriPct": ぐっすりの整数パーセント,
+  "resultType": "うとうと" | "すやすや" | "ぐっすり" | "とくちょうなし"
+}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [{
+      parts: [
+        { text: prompt },
+        { inline_data: { mime_type: mimeType, data: base64 } }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: "application/json"
+    }
+  };
+
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return extractJsonObject(text);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
+function pctToMinutes(total, uPct, sPct, gPct) {
+  let u = Math.round(total * uPct / 100);
+  let s = Math.round(total * sPct / 100);
+  let g = Math.round(total * gPct / 100);
+  const diff = total - (u + s + g);
+  if (diff !== 0) {
+    if (g >= s && g >= u) g = Math.max(0, g + diff);
+    else if (s >= u) s = Math.max(0, s + diff);
+    else u = Math.max(0, u + diff);
+  }
+  return { u, s, g };
+}
+
+async function handleFiles(files) {
+  const apiKey = document.getElementById("apiKeyInput").value.trim();
+  const model = document.getElementById("modelSelect").value;
+  if (!apiKey) {
+    alert("先にGemini APIキーを入力・保存してください。");
+    return;
+  }
+  const imageFiles = files.filter(f => f.type.startsWith("image/"));
+  if (!imageFiles.length) return;
+
+  const wrap = document.getElementById("scanProgressWrap");
+  const bar = document.getElementById("scanProgressBar");
+  const status = document.getElementById("scanStatus");
+  wrap.style.display = "block";
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    const file = imageFiles[i];
+    status.textContent = `解析中 (${i + 1} / ${imageFiles.length}): ${file.name}`;
+    bar.style.width = `${Math.round((i / imageFiles.length) * 100)}%`;
+    try {
+      const { base64, mimeType } = await resizeImageToBase64(file);
+      const parsed = await callGeminiOCR(apiKey, model, base64, mimeType);
+      const total = Number(parsed.totalMinutes) || 0;
+      const uPct = Number(parsed.utoutoPct) || 0;
+      const sPct = Number(parsed.suyasuyaPct) || 0;
+      const gPct = Number(parsed.gussuriPct) || 0;
+      const mins = pctToMinutes(total, uPct, sPct, gPct);
+      scanQueue.push({
+        id: makeId(),
+        fileName: file.name,
+        ok: true,
+        date: parsed.date || "",
+        start: parsed.start || "",
+        end: parsed.end || "",
+        total,
+        uPct, sPct, gPct,
+        uMin: mins.u, sMin: mins.s, gMin: mins.g,
+        resultType: ["うとうと","すやすや","ぐっすり","とくちょうなし"].includes(parsed.resultType)
+          ? parsed.resultType : "とくちょうなし"
+      });
+    } catch (err) {
+      scanQueue.push({
+        id: makeId(),
+        fileName: file.name,
+        ok: false,
+        error: err.message
+      });
+    }
+    renderScanQueue();
+  }
+  bar.style.width = "100%";
+  status.textContent = `完了: ${imageFiles.length}枚を処理しました。内容を確認・修正して登録してください。`;
+}
+
+function renderScanQueue() {
+  const container = document.getElementById("scanResults");
+  const actions = document.getElementById("scanQueueActions");
+  actions.style.display = scanQueue.length ? "flex" : "none";
+  container.innerHTML = scanQueue.map((item, idx) => {
+    if (!item.ok) {
+      return `<div class="scan-card" style="border-color:#fca5a5; background:#fef2f2;">
+        <div class="row-actions" style="justify-content:space-between;">
+          <span><span class="badge bg-danger">失敗</span> ${escapeHtml(item.fileName)}</span>
+          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
+        </div>
+        <div class="note" style="color:#b91c1c; margin-top:0.25rem;">${escapeHtml(item.error)}</div>
+      </div>`;
+    }
+    return `<div class="scan-card">
+      <div class="row-actions" style="justify-content:space-between; margin-bottom:0.45rem;">
+        <span><span class="badge bg-ok">読取成功</span> ${escapeHtml(item.fileName)}</span>
+        <div class="row-actions">
+          <button class="btn btn-primary btn-sm" onclick="commitSingleScan(${idx})">この1件を登録</button>
+          <button class="btn btn-danger btn-sm" onclick="removeScanItem(${idx})">削除</button>
+        </div>
+      </div>
+      <div class="scan-grid">
+        <label>日付<input type="date" value="${item.date}" onchange="scanQueue[${idx}].date=this.value" /></label>
+        <label>就寝<input type="time" value="${item.start}" onchange="scanQueue[${idx}].start=this.value" /></label>
+        <label>起床<input type="time" value="${item.end}" onchange="scanQueue[${idx}].end=this.value" /></label>
+        <label>合計(分)<input type="number" value="${item.total}" onchange="scanQueue[${idx}].total=+this.value" /></label>
+        <label>うとうと(分)<input type="number" value="${item.uMin}" onchange="scanQueue[${idx}].uMin=+this.value" /></label>
+        <label>すやすや(分)<input type="number" value="${item.sMin}" onchange="scanQueue[${idx}].sMin=+this.value" /></label>
+        <label>ぐっすり(分)<input type="number" value="${item.gMin}" onchange="scanQueue[${idx}].gMin=+this.value" /></label>
+        <label>結果
+          <select onchange="scanQueue[${idx}].resultType=this.value">
+            ${["とくちょうなし","うとうと","すやすや","ぐっすり"].map(t => `<option value="${t}" ${item.resultType===t?"selected":""}>${t}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function removeScanItem(idx) {
+  scanQueue.splice(idx, 1);
+  renderScanQueue();
+}
+
+function clearScanQueue() {
+  scanQueue = [];
+  renderScanQueue();
+  document.getElementById("scanProgressWrap").style.display = "none";
+}
+
+function commitSingleScan(idx) {
+  const item = scanQueue[idx];
+  if (!item || !item.ok) return;
+  pushRecord(item);
+  reflectToWeekSchedule(item.date, item.start, item.end);
+  scanQueue.splice(idx, 1);
+  renderScanQueue();
+  renderAll();
+  evaluateAll();
+}
+
+function commitAllScanned() {
+  const valid = scanQueue.filter(i => i.ok);
+  valid.forEach(item => {
+    pushRecord(item);
+    reflectToWeekSchedule(item.date, item.start, item.end);
+  });
+  scanQueue = scanQueue.filter(i => !i.ok);
+  renderScanQueue();
+  renderAll();
+  evaluateAll();
+}
+
+function pushRecord(item) {
+  const total = Math.max(1, Number(item.total) || (Number(item.uMin) + Number(item.sMin) + Number(item.gMin)));
+  records.push({
+    id: makeId(),
+    date: item.date || "",
+    start: item.start || "",
+    end: item.end || "",
+    total,
+    uMin: Math.max(0, Number(item.uMin) || 0),
+    sMin: Math.max(0, Number(item.sMin) || 0),
+    gMin: Math.max(0, Number(item.gMin) || 0),
+    resultType: item.resultType || "とくちょうなし"
+  });
+  records.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  if (records.length > MAX_RECORDS) records = records.slice(records.length - MAX_RECORDS);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+function calcManualMinutes() {
+  const total = Number(document.getElementById("m_total").value) || 0;
+  const u = Number(document.getElementById("m_u_pct").value) || 0;
+  const s = Number(document.getElementById("m_s_pct").value) || 0;
+  const g = Number(document.getElementById("m_g_pct").value) || 0;
+  const m = pctToMinutes(total, u, s, g);
+  document.getElementById("m_u_min").value = m.u;
+  document.getElementById("m_s_min").value = m.s;
+  document.getElementById("m_g_min").value = m.g;
+}
+
+function addManualRecord() {
+  const item = {
+    date: document.getElementById("m_date").value,
+    start: document.getElementById("m_start").value,
+    end: document.getElementById("m_end").value,
+    total: Number(document.getElementById("m_total").value) || 0,
+    uMin: Number(document.getElementById("m_u_min").value) || 0,
+    sMin: Number(document.getElementById("m_s_min").value) || 0,
+    gMin: Number(document.getElementById("m_g_min").value) || 0,
+    resultType: document.getElementById("m_result").value
+  };
+  if (item.total <= 0) item.total = item.uMin + item.sMin + item.gMin;
+  if (item.total <= 0) { alert("合計分数または各タイプ分数を入力してください。"); return; }
+  pushRecord(item);
+  reflectToWeekSchedule(item.date, item.start, item.end);
+  renderAll();
+  evaluateAll();
+}
+
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  renderAll();
+}
+
+function clearAllRecords() {
+  if (!confirm("保存済みの全データを削除しますか？")) return;
+  records = [];
+  localStorage.setItem(STORAGE_KEY, "[]");
+  renderAll();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sleep_records_29.json";
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error("配列形式ではありません");
+      records = data.slice(-MAX_RECORDS);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      renderAll();
+    } catch (err) {
+      alert("読み込みエラー: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function ratio(min, total) {
+  return total > 0 ? (min / total) * 100 : 0;
+}
+
+function getBorderRatio(typeKey) {
+  const minKey = typeKey + "Min";
+  const vals = records
+    .filter(r => r[minKey] > 0 && r.total > 0)
+    .map(r => ratio(r[minKey], r.total))
+    .sort((a, b) => b - a);
+  if (vals.length === 0) return null;
+  if (vals.length < 10) return 0;
+  return vals[9];
+}
+
+function renderAll() {
+  document.getElementById("recordCount").textContent = records.length;
+  const tbody = document.getElementById("recordsTbody");
+  tbody.innerHTML = records.slice().reverse().map(r => {
+    const cls = r.resultType === "うとうと" ? "bg-utouto"
+      : r.resultType === "すやすや" ? "bg-suyasuya"
+      : r.resultType === "ぐっすり" ? "bg-gussuri" : "bg-tokucho";
+    return `<tr>
+      <td>${r.date || "-"}</td>
+      <td>${r.start || "--:--"}〜${r.end || "--:--"}</td>
+      <td>${r.total}分</td>
+      <td>${r.uMin}分<br><span class="note">${ratio(r.uMin, r.total).toFixed(2)}%</span></td>
+      <td>${r.sMin}分<br><span class="note">${ratio(r.sMin, r.total).toFixed(2)}%</span></td>
+      <td>${r.gMin}分<br><span class="note">${ratio(r.gMin, r.total).toFixed(2)}%</span></td>
+      <td><span class="badge ${cls}">${r.resultType}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">削除</button></td>
+    </tr>`;
+  }).join("");
+
+  renderRankings();
+  updateSimulator();
+}
+
+function renderRankings() {
+  const types = [
+    { key: "u", name: "うとうと", cls: "bg-utouto" },
+    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
+    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
+  ];
+  document.getElementById("borderSummary").innerHTML = types.map(t => {
+    const b = getBorderRatio(t.key);
+    const txt = b === null ? "データなし" : (b === 0 ? "0分超で候補" : `${b.toFixed(2)}%以上`);
+    return `<span class="badge ${t.cls}">${t.name} 10位ボーダー: ${txt}</span>`;
+  }).join("");
+
+  document.getElementById("rankGrid").innerHTML = types.map(t => {
+    const sorted = records
+      .map(r => ({ date: r.date || "-", min: r[t.key + "Min"], total: r.total, pct: ratio(r[t.key + "Min"], r.total) }))
+      .sort((a, b) => b.pct - a.pct);
+    const border = getBorderRatio(t.key);
+    let rows = sorted.slice(0, 12).map((item, idx) => {
+      const isZero = item.min === 0;
+      const isBorder = !isZero && border !== null && border > 0 && Math.abs(item.pct - border) < 1e-6;
+      const rankLabel = isZero ? "候補外" : `${idx + 1}位`;
+      return `<tr class="${isBorder ? "border-row" : ""}">
+        <td>${rankLabel}</td>
+        <td>${item.date}</td>
+        <td>${item.min} / ${item.total}分</td>
+        <td>${item.pct.toFixed(2)}%</td>
+      </tr>`;
+    }).join("");
+    if (!rows) rows = `<tr><td colspan="4" class="note">データがありません</td></tr>`;
+    return `<div>
+      <h3><span class="badge ${t.cls}">${t.name}</span> 上位ランキング</h3>
+      <table>
+        <thead><tr><th>順位</th><th>日付</th><th>分数</th><th>割合</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }).join("");
+}
+
+function updateSimulator() {
+  const score = Math.min(100, Math.max(1, Number(document.getElementById("simScore").value) || 100));
+  const totalMin = Math.round(score * 5.1);
+  document.getElementById("simTotalMin").value = totalMin;
+  syncSliderMax(totalMin);
+  renderSimThresholds(totalMin);
+  evaluateSimSliders(totalMin);
+}
+
+function onSimTotalMinChange() {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  document.getElementById("simScore").value = Math.min(100, Math.max(1, Math.round(totalMin / 5.1)));
+  syncSliderMax(totalMin);
+  renderSimThresholds(totalMin);
+  evaluateSimSliders(totalMin);
+}
+
+function syncSliderMax(totalMin) {
+  ["u","s","g"].forEach(k => {
+    const el = document.getElementById("sl_" + k);
+    el.max = totalMin;
+    if (+el.value > totalMin) el.value = totalMin;
+  });
+}
+
+function onSliderInput() {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  evaluateSimSliders(totalMin);
+}
+
+function renderSimThresholds(totalMin) {
+  const types = [
+    { key: "u", name: "うとうと", cls: "bg-utouto" },
+    { key: "s", name: "すやすや", cls: "bg-suyasuya" },
+    { key: "g", name: "ぐっすり", cls: "bg-gussuri" }
+  ];
+  const rows = types.map(t => {
+    const b = getBorderRatio(t.key);
+    let needPct = "-", needMin = "-";
+    if (b === null || b === 0) {
+      needPct = "0%超";
+      needMin = "1分以上";
+    } else {
+      const m = Math.max(1, Math.ceil((b / 100) * totalMin - 1e-9));
+      needPct = `${b.toFixed(2)}%以上`;
+      needMin = `${m}分以上`;
+    }
+    return `<tr>
+      <td><span class="badge ${t.cls}">${t.name}</span></td>
+      <td>${needPct}</td>
+      <td>${needMin}（合計${totalMin}分中）</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("simThresholdBox").innerHTML = `
+    <table>
+      <thead><tr><th>タイプ</th><th>候補入りボーダー割合</th><th>必要最低分数</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function evaluateSimSliders(totalMin) {
+  const u = +document.getElementById("sl_u").value;
+  const s = +document.getElementById("sl_s").value;
+  const g = +document.getElementById("sl_g").value;
+  const sum = u + s + g;
+  const base = sum > 0 ? sum : totalMin;
+
+  document.getElementById("lbl_u").textContent = `${u}分 (${ratio(u, base).toFixed(2)}%)`;
+  document.getElementById("lbl_s").textContent = `${s}分 (${ratio(s, base).toFixed(2)}%)`;
+  document.getElementById("lbl_g").textContent = `${g}分 (${ratio(g, base).toFixed(2)}%)`;
+  document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分` + (sum !== totalMin ? "（現在値合計を分母として割合計算）" : "");
+
+  const candidates = [];
+  [["u","うとうと"],["s","すやすや"],["g","ぐっすり"]].forEach(([k, name]) => {
+    const val = k === "u" ? u : k === "s" ? s : g;
+    if (val <= 0) return;
+    const b = getBorderRatio(k);
+    if (b === null || b === 0 || ratio(val, base) + 1e-9 >= b) candidates.push(name);
+  });
+
+  let verdict = "";
+  if (candidates.length === 0) verdict = "とくちょうなし";
+  else if (candidates.length === 1) verdict = `${candidates[0]}（確定）`;
+  else verdict = `${candidates.join(" / ")} から均等ランダム抽選`;
+
+  document.getElementById("simResult").innerHTML =
+    `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:800; color:#1971d8; margin-top:0.2rem;">判定: ${verdict}</div>`;
+}
+
+function timeToMin(t) {
+  if (!t) return null;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+function minToTime(min) {
+  min = (min + 1440) % 1440;
+  const h = Math.floor(min / 60).toString().padStart(2, "0");
+  const m = Math.floor(min % 60).toString().padStart(2, "0");
+  return `${h}:${m}`;
+}
+function focusNext(current, nextId) {
+  if (current.value) document.getElementById(nextId).focus();
+}
+
+function buildWeekUI() {
+  const container = document.getElementById("daysContainer");
+  container.innerHTML = "";
+  weekdays.forEach((day, i) => {
+    const block = document.createElement("div");
+    block.className = "day-block";
+    block.innerHTML = `
+      <div class="day-title">${dayLabels[i]}曜日</div>
+      <div class="table-grid" style="font-weight:700; color:#64748b;"><div>就寝</div><div></div><div>起床</div><div>点数</div><div>合計</div><div>MST</div></div>
+      <div class="table-grid">
+        <div><input type="time" id="${day}_s1" oninput="focusNext(this,'${day}_w1'); evaluateAll(); saveWeekSchedule();"></div>
+        <div>〜</div>
+        <div><input type="time" id="${day}_w1" oninput="evaluateAll(); saveWeekSchedule();"></div>
+        <div id="${day}_score1">--点</div><div></div><div></div>
+      </div>
+      <div class="table-grid"><div></div><div></div><div></div><div></div>
+        <div id="${day}_total" style="font-weight:700;">--h--m</div><div id="${day}_mst" style="font-weight:700;">--:--</div></div>
+      <div class="table-grid">
+        <div><input type="time" id="${day}_s2" oninput="focusNext(this,'${day}_w2'); evaluateAll(); saveWeekSchedule();"></div>
+        <div>〜</div>
+        <div><input type="time" id="${day}_w2" oninput="evaluateAll(); saveWeekSchedule();"></div>
+        <div id="${day}_score2">--点</div><div></div><div></div>
+      </div>`;
+    container.appendChild(block);
+  });
+}
+
+function saveWeekSchedule() {
+  const data = {};
+  weekdays.forEach(d => {
+    data[d] = {
+      s1: document.getElementById(`${d}_s1`).value,
+      w1: document.getElementById(`${d}_w1`).value,
+      s2: document.getElementById(`${d}_s2`).value,
+      w2: document.getElementById(`${d}_w2`).value
+    };
+  });
+  localStorage.setItem(WEEK_KEY, JSON.stringify(data));
+}
+
+function loadWeekSchedule() {
+  try {
+    const data = JSON.parse(localStorage.getItem(WEEK_KEY) || "{}");
+    weekdays.forEach(d => {
+      if (!data[d]) return;
+      ["s1","w1","s2","w2"].forEach(k => {
+        if (data[d][k]) document.getElementById(`${d}_${k}`).value = data[d][k];
+      });
+    });
+  } catch {}
+}
+
+function reflectToWeekSchedule(dateStr, start, end) {
+  if (!dateStr || !start || !end) return;
+  const dt = new Date(dateStr + "T00:00:00");
+  if (isNaN(dt.getTime())) return;
+  const jsDay = dt.getDay();
+  const idx = jsDay === 0 ? 6 : jsDay - 1;
+  const day = weekdays[idx];
+  const s1El = document.getElementById(`${day}_s1`);
+  const w1El = document.getElementById(`${day}_w1`);
+  const s2El = document.getElementById(`${day}_s2`);
+  const w2El = document.getElementById(`${day}_w2`);
+  if (!s1El.value && !w1El.value) {
+    s1El.value = start;
+    w1El.value = end;
+  } else if (s1El.value === start && w1El.value === end) {
+    return;
+  } else {
+    s2El.value = start;
+    w2El.value = end;
+  }
+  saveWeekSchedule();
+}
+
+function clearWeekSchedule() {
+  weekdays.forEach(day => {
+    ["s1","w1","s2","w2"].forEach(t => document.getElementById(`${day}_${t}`).value = "");
+    document.getElementById(`${day}_total`).innerText = "--h--m";
+    document.getElementById(`${day}_mst`).innerText = "--:--";
+    document.getElementById(`${day}_score1`).innerText = "--点";
+    document.getElementById(`${day}_score2`).innerText = "--点";
+  });
+  document.getElementById("weeklyStats").innerText = "";
+  document.getElementById("starRatings").innerHTML = "";
+  localStorage.removeItem(WEEK_KEY);
+  Chart.getChart("mstChart")?.destroy();
+}
+
+function suggestSleepTime() {
+  const start = timeToMin(document.getElementById("plannedStart").value);
+  const duration = parseInt(document.getElementById("desiredDuration").value, 10);
+  const targetMST = timeToMin(document.getElementById("targetMST").value);
+  const resultDiv = document.getElementById("suggestionResult");
+  resultDiv.innerHTML = "";
+  if (start == null || isNaN(duration) || targetMST == null) {
+    resultDiv.innerText = "入力が不完全です。";
+    return;
+  }
+  const candidates = [];
+  for (let i = 0; i <= 300; i += 5) {
+    const s = (start + i) % 1440;
+    for (let d = duration; d >= 30; d -= 5) {
+      const e = (s + d) % 1440;
+      const mst = (s + d / 2) % 1440;
+      const diff = Math.min(Math.abs(mst - targetMST), 1440 - Math.abs(mst - targetMST));
+      if (diff <= 30) {
+        candidates.push({ s, e, d, mst, diff, offset: i });
+        break;
+      }
+    }
+  }
+  if (!candidates.length) {
+    resultDiv.innerText = "適した時間帯が見つかりません。";
+    return;
+  }
+  candidates.sort((a, b) => a.offset - b.offset || b.d - a.d);
+  candidates.slice(0, 3).forEach(c => {
+    const div = document.createElement("div");
+    div.textContent = `${minToTime(c.s)}〜${minToTime(c.e)} (${c.d}分 MST:${minToTime(c.mst)})`;
+    resultDiv.appendChild(div);
+  });
+}
+
+function starSVG(count) {
+  let html = '<span class="star-group">';
+  for (let i = 1; i <= 3; i++) {
+    const fill = i <= count ? "#ffcc29" : "#cbd5e1";
+    html += `<svg width="24" height="24" viewBox="0 0 24 24" fill="${fill}"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+  }
+  return html + '</span>';
+}
+
+function evaluateAll() {
+  let count = 0;
+  const totals = [], msts = [], labelsUsed = [];
+  weekdays.forEach((day, i) => {
+    const s1 = timeToMin(document.getElementById(`${day}_s1`).value);
+    const w1 = timeToMin(document.getElementById(`${day}_w1`).value);
+    const s2 = timeToMin(document.getElementById(`${day}_s2`).value);
+    const w2 = timeToMin(document.getElementById(`${day}_w2`).value);
+    const d1 = s1 != null && w1 != null ? (w1 - s1 + 1440) % 1440 : 0;
+    const d2 = s2 != null && w2 != null ? (w2 - s2 + 1440) % 1440 : 0;
+    const total = d1 + d2;
+    const mst = d1 >= d2 && d1 > 0 ? (s1 + d1 / 2) % 1440 : d2 > 0 ? (s2 + d2 / 2) % 1440 : null;
+    const score1 = d1 > 0 ? Math.min(100, Math.round(d1 / 5.1)) : 0;
+    const score2 = d2 > 0 ? Math.min(100 - score1, Math.round(d2 / 5.1)) : 0;
+    document.getElementById(`${day}_total`).innerText = total > 0 ? `${Math.floor(total/60)}h${total%60}m` : "--h--m";
+    document.getElementById(`${day}_mst`).innerText = mst != null ? minToTime(mst) : "--:--";
+    document.getElementById(`${day}_score1`).innerText = d1 > 0 ? `${score1}点` : "--点";
+    document.getElementById(`${day}_score2`).innerText = d2 > 0 ? `${score2}点` : "--点";
+    if (total > 0 && mst != null) {
+      count++;
+      totals.push(total);
+      msts.push(mst);
+      labelsUsed.push(dayLabels[i]);
+    }
+  });
+
+  const ctx = document.getElementById("mstChart").getContext("2d");
+  Chart.getChart("mstChart")?.destroy();
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labelsUsed,
+      datasets: [{ label: "MST", data: msts, backgroundColor: "#60a5fa", borderColor: "#2d8cff", borderWidth: 1, borderRadius: 6 }]
+    },
+    options: {
+      scales: {
+        y: { min: 0, max: 1440, ticks: { callback: v => minToTime(v) } }
+      }
+    }
+  });
+
+  if (count >= 3) {
+    const diffT = Math.max(...totals) - Math.min(...totals);
+    const diffM = Math.max(...msts) - Math.min(...msts);
+    const starT = diffT <= 120 ? 3 : diffT <= 180 ? 2 : 1;
+    const starM = diffM <= 120 ? 3 : diffM <= 150 ? 2 : 1;
+    document.getElementById("weeklyStats").innerText =
+      `睡眠時間差: ${(diffT/60).toFixed(1)}h / MST差: ${(diffM/60).toFixed(1)}h`;
+    document.getElementById("starRatings").innerHTML =
+      `<span>合計時間: ${starSVG(starT)}</span><span>MST: ${starSVG(starM)}</span>`;
+  } else {
+    document.getElementById("weeklyStats").innerText = "";
+    document.getElementById("starRatings").innerHTML = "";
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[s]));
+}
+
+init();
+</script>
+</body>
+</html>
