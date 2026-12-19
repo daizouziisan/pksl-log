@@ -433,8 +433,8 @@
         </div>
 
         <div id="scanQueueActions" style="display:none; margin-top:0.65rem;" class="row-actions">
-          <button class="btn btn-ok" onclick="commitAllScanned()">すべてリストへ登録＆週間反映</button>
-          <button class="btn btn-danger btn-sm" onclick="clearScanQueue()">候補をクリア</button>
+          <button class="btn btn-ok" onclick="commitAllScanned()">登録</button>
+          <button class="btn btn-danger btn-sm" onclick="clearScanQueue()">クリア</button>
         </div>
         <div id="scanResults"></div>
       </div>
@@ -451,7 +451,7 @@
           <label>うとうと(分)<input type="number" id="m_u_min" min="0" max="1440" placeholder="" /></label>
           <label>すやすや(分)<input type="number" id="m_s_min" min="0" max="1440" placeholder="" /></label>
           <label>ぐっすり(分)<input type="number" id="m_g_min" min="0" max="1440" placeholder="" /></label>
-          <label>結果タイプ
+          <label>睡眠タイプ
             <select id="m_result">
               <option value="とくちょうなし">とくちょうなし</option>
               <option value="うとうと">うとうと</option>
@@ -461,8 +461,8 @@
           </label>
         </div>
         <div class="row-actions" style="margin-top:0.75rem;">
-          <button class="btn btn-primary" onclick="addManualRecord()">リストへ登録＆週間反映</button>
-          <button class="btn" onclick="clearManualForm()">入力クリア</button>
+          <button class="btn btn-primary" onclick="addManualRecord()">登録</button>
+          <button class="btn" onclick="clearManualForm()">クリア</button>
         </div>
       </div>
 
@@ -473,7 +473,7 @@
             <button class="btn btn-sm" onclick="exportJSON()">JSON出力</button>
             <button class="btn btn-sm" onclick="document.getElementById('importInput').click()">JSON読込</button>
             <input type="file" id="importInput" accept=".json" hidden onchange="importJSON(event)" />
-            <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">全削除</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">クリア</button>
           </div>
         </div>
         <div class="scroll-x">
@@ -522,7 +522,7 @@
         </div>
         <div id="simThresholdBox" class="scroll-x" style="margin-bottom:0.85rem;"></div>
 
-        <h3>リアルタイム判定テスト</h3>
+        <h3>判定テスト</h3>
         <div class="slider-row">
           <span><span class="badge bg-utouto">うとうと</span></span>
           <div class="slider-ctrl">
