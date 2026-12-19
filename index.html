@@ -344,7 +344,7 @@
           <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
           <label style="font-size:0.8rem; font-weight:700;">モデル:
             <select id="modelSelect">
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-3.5-flash" selected>gemini-3.5-flash</option>
               <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </label>
@@ -374,7 +374,7 @@
           <label>日付<input type="date" id="m_date" /></label>
           <label>就寝時刻<input type="time" id="m_start" /></label>
           <label>起床時刻<input type="time" id="m_end" /></label>
-          <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="333" /></label>
+          <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="" /></label>
           <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" /></label>
           <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" /></label>
           <label>ぐっすり(%)<input type="number" id="m_g_pct" min="0" max="100" placeholder="" /></label>
@@ -442,7 +442,7 @@
     <!-- 3. スコア＆判定シミュレーター -->
     <section id="tab-sim" class="panel">
       <div class="card">
-        <h2>目標スコア＆タイプ判定シミュレーター（510分＝100点）</h2>
+        <h2>目標スコア＆タイプ判定シミュレーター</h2>
         <div class="scan-grid" style="margin-bottom:0.8rem;">
           <label>目標スコア（1〜100点）
             <input type="number" id="simScore" min="1" max="100" value="100" oninput="updateSimulator()" />
@@ -489,7 +489,7 @@
 
       <div class="card">
         <div class="row-actions" style="justify-content:space-between; margin-bottom:0.5rem;">
-          <h2 style="margin:0;">週間スケジュール（最新月〜日・自動同期）</h2>
+          <h2 style="margin:0;">週間スケジュール</h2>
           <button class="btn btn-danger btn-sm" onclick="clearWeekSchedule()">消去</button>
         </div>
         <div id="weekRangeLabel" class="note" style="margin-bottom:0.4rem;"></div>
@@ -508,7 +508,7 @@
 
 <script>
 const STORAGE_KEY = "sleep_records_29_v1";
-const WEEK_KEY = "sleep_week_schedule_v1";
+const WEEK_KEY = "sleep_week_schedule_v2";
 const API_KEY_STORAGE = "gemini_api_key_v1";
 const MAX_RECORDS = 29;
 const weekdays = ["mon","tue","wed","thu","fri","sat","sun"];
@@ -522,8 +522,9 @@ function init() {
   if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
 
   try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { records = []; }
+  records = records.map(normalizeDeepSleepCap);
   buildWeekUI();
-  syncWeekFromLatestRecords(false);
+  syncWeekFromLatestRecords(true);
   setupTabs();
   setupDropzone();
   renderAll();
@@ -665,6 +666,30 @@ function pctToMinutes(total, uPct, sPct, gPct) {
   return { u, s, g };
 }
 
+function timeToMin(t) { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+function minToTime(min) { min = (min + 1440) % 1440; return `${Math.floor(min/60).toString().padStart(2,"0")}:${Math.floor(min%60).toString().padStart(2,"0")}`; }
+
+function normalizeDeepSleepCap(item) {
+  const copy = { ...item };
+  const total = Number(copy.total) || 0;
+  const uMin = Number(copy.uMin) || 0;
+  const sMin = Number(copy.sMin) || 0;
+  const gMin = Number(copy.gMin) || 0;
+  const isGussuri100 = (copy.gPct === 100) || (total > 0 && uMin === 0 && sMin === 0 && gMin >= total);
+
+  if (isGussuri100 && total >= 360) {
+    const startMin = timeToMin(copy.start);
+    if (startMin != null) {
+      copy.end = minToTime(startMin + 360);
+    }
+    copy.total = 360;
+    copy.uMin = 0;
+    copy.sMin = 0;
+    copy.gMin = 360;
+  }
+  return copy;
+}
+
 async function handleFiles(files) {
   const apiKey = document.getElementById("apiKeyInput").value.trim();
   const model = document.getElementById("modelSelect").value;
@@ -685,13 +710,15 @@ async function handleFiles(files) {
       const { base64, mimeType } = await resizeImageToBase64(file);
       const parsed = await callGeminiOCR(apiKey, model, base64, mimeType);
       const total = Number(parsed.totalMinutes) || 0;
-      const mins = pctToMinutes(total, Number(parsed.utoutoPct) || 0, Number(parsed.suyasuyaPct) || 0, Number(parsed.gussuriPct) || 0);
-      scanQueue.push({
+      const gPct = Number(parsed.gussuriPct) || 0;
+      const mins = pctToMinutes(total, Number(parsed.utoutoPct) || 0, Number(parsed.suyasuyaPct) || 0, gPct);
+      const rawItem = {
         id: makeId(), fileName: file.name, ok: true,
         date: parsed.date || "", start: parsed.start || "", end: parsed.end || "",
-        total, uMin: mins.u, sMin: mins.s, gMin: mins.g,
+        total, gPct, uMin: mins.u, sMin: mins.s, gMin: mins.g,
         resultType: ["うとうと","すやすや","ぐっすり","とくちょうなし"].includes(parsed.resultType) ? parsed.resultType : "とくちょうなし"
-      });
+      };
+      scanQueue.push(normalizeDeepSleepCap(rawItem));
     } catch (err) {
       scanQueue.push({ id: makeId(), fileName: file.name, ok: false, error: err.message });
     }
@@ -765,18 +792,19 @@ function commitAllScanned() {
 }
 
 function pushRecord(item) {
-  const total = Math.max(1, Number(item.total) || (Number(item.uMin) + Number(item.sMin) + Number(item.gMin)));
-  records.push({
+  const base = {
     id: makeId(),
     date: item.date || "",
     start: item.start || "",
     end: item.end || "",
-    total,
+    total: Math.max(1, Number(item.total) || (Number(item.uMin) + Number(item.sMin) + Number(item.gMin))),
     uMin: Math.max(0, Number(item.uMin) || 0),
     sMin: Math.max(0, Number(item.sMin) || 0),
     gMin: Math.max(0, Number(item.gMin) || 0),
+    gPct: Number(item.gPct) || 0,
     resultType: item.resultType || "とくちょうなし"
-  });
+  };
+  records.push(normalizeDeepSleepCap(base));
   records.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.start || "").localeCompare(b.start || ""));
   if (records.length > MAX_RECORDS) records = records.slice(records.length - MAX_RECORDS);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -806,6 +834,7 @@ function addManualRecord() {
     uMin: Number(document.getElementById("m_u_min").value) || 0,
     sMin: Number(document.getElementById("m_s_min").value) || 0,
     gMin: Number(document.getElementById("m_g_min").value) || 0,
+    gPct: Number(document.getElementById("m_g_pct").value) || 0,
     resultType: document.getElementById("m_result").value
   };
   if (item.total <= 0) item.total = item.uMin + item.sMin + item.gMin;
@@ -849,7 +878,7 @@ function importJSON(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data)) throw new Error("配列形式ではありません");
-      records = data.slice(-MAX_RECORDS);
+      records = data.slice(-MAX_RECORDS).map(normalizeDeepSleepCap);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
       syncWeekFromLatestRecords(true);
       renderAll();
@@ -973,16 +1002,21 @@ function evaluateSimSliders(totalMin) {
   document.getElementById("simResult").innerHTML = `<div class="note">候補数: ${candidates.length}個</div><div style="font-size:1.15rem; font-weight:800; color:#1971d8; margin-top:0.2rem;">判定: ${verdict}</div>`;
 }
 
-function timeToMin(t) { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; }
-function minToTime(min) { min = (min + 1440) % 1440; return `${Math.floor(min/60).toString().padStart(2,"0")}:${Math.floor(min%60).toString().padStart(2,"0")}`; }
 function focusNext(current, nextId) { if (current.value) document.getElementById(nextId).focus(); }
 
 function getMondayStr(dateStr) {
-  const dt = new Date(dateStr + "T00:00:00");
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
   if (isNaN(dt.getTime())) return null;
-  const jsDay = dt.getDay();
+  const jsDay = dt.getUTCDay();
   const diff = jsDay === 0 ? -6 : 1 - jsDay;
-  dt.setDate(dt.getDate() + diff);
+  dt.setUTCDate(dt.getUTCDate() + diff);
+  return dt.toISOString().slice(0, 10);
+}
+
+function addDaysStr(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
   return dt.toISOString().slice(0, 10);
 }
 
@@ -990,36 +1024,36 @@ function syncWeekFromLatestRecords(persist) {
   const valid = records.filter(r => r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.start && r.end);
   const labelEl = document.getElementById("weekRangeLabel");
   if (!valid.length) {
+    weekdays.forEach(d => ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = ""; }));
+    if (persist) localStorage.removeItem(WEEK_KEY);
     if (labelEl) labelEl.textContent = "対象週: データなし";
     return;
   }
   const latestDate = valid.map(r => r.date).sort().slice(-1)[0];
   const mondayStr = getMondayStr(latestDate);
-  const monDt = new Date(mondayStr + "T00:00:00");
-  const sunDt = new Date(monDt);
-  sunDt.setDate(monDt.getDate() + 6);
-  const sundayStr = sunDt.toISOString().slice(0, 10);
+  const sundayStr = addDaysStr(mondayStr, 6);
 
-  // 新しい週の月曜日以降のデータのみ抽出（前週の曜日は破棄）
   const weekRecs = valid.filter(r => r.date >= mondayStr && r.date <= sundayStr);
   const byDay = {};
   weekdays.forEach(d => byDay[d] = []);
   weekRecs.forEach(r => {
-    const dt = new Date(r.date + "T00:00:00");
-    const idx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
-    byDay[weekdays[idx]].push(r);
+    const [y, m, d] = r.date.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const idx = dt.getUTCDay() === 0 ? 6 : dt.getUTCDay() - 1;
+    byDay[weekdays[idx]].push(normalizeDeepSleepCap(r));
   });
 
-  const data = {};
+  const data = { weekStart: mondayStr, days: {} };
   weekdays.forEach(d => {
     const list = byDay[d].slice(0, 2);
-    data[d] = {
+    const entry = {
       s1: list[0]?.start || "",
       w1: list[0]?.end || "",
       s2: list[1]?.start || "",
       w2: list[1]?.end || ""
     };
-    ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = data[d][k]; });
+    data.days[d] = entry;
+    ["s1","w1","s2","w2"].forEach(k => { document.getElementById(`${d}_${k}`).value = entry[k]; });
   });
   if (persist) localStorage.setItem(WEEK_KEY, JSON.stringify(data));
   if (labelEl) labelEl.textContent = `対象週: ${mondayStr}（月）〜 ${sundayStr}（日） / ${weekRecs.length}件反映`;
@@ -1053,9 +1087,19 @@ function buildWeekUI() {
 }
 
 function saveWeekSchedule() {
-  const data = {};
+  const valid = records.filter(r => r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+  const latestDate = valid.length ? valid.map(r => r.date).sort().slice(-1)[0] : null;
+  const mondayStr = latestDate ? getMondayStr(latestDate) : null;
+  if (!mondayStr) return;
+
+  const data = { weekStart: mondayStr, days: {} };
   weekdays.forEach(d => {
-    data[d] = { s1: document.getElementById(`${d}_s1`).value, w1: document.getElementById(`${d}_w1`).value, s2: document.getElementById(`${d}_s2`).value, w2: document.getElementById(`${d}_w2`).value };
+    data.days[d] = {
+      s1: document.getElementById(`${d}_s1`).value,
+      w1: document.getElementById(`${d}_w1`).value,
+      s2: document.getElementById(`${d}_s2`).value,
+      w2: document.getElementById(`${d}_w2`).value
+    };
   });
   localStorage.setItem(WEEK_KEY, JSON.stringify(data));
 }
@@ -1118,13 +1162,9 @@ function drawRhythmChart(dayEntries) {
   const plotW = w - padL - padR, plotH = h - padT - padB;
   const colW = plotW / 7;
 
-  // 背景グリッド（16:00〜翌16:00＝960分表示でスクショに近い見栄え）
-  const startAxis = 16 * 60; // 960
-  const spanMin = 24 * 60;   // 1440
-  const toY = min => {
-    let rel = (min - startAxis + 1440) % 1440;
-    return padT + (rel / spanMin) * plotH;
-  };
+  const startAxis = 16 * 60;
+  const spanMin = 24 * 60;
+  const toY = min => padT + (((min - startAxis + 1440) % 1440) / spanMin) * plotH;
 
   ctx.strokeStyle = "rgba(255,255,255,0.28)";
   ctx.lineWidth = 1;
@@ -1134,7 +1174,6 @@ function drawRhythmChart(dayEntries) {
   ctx.textBaseline = "middle";
 
   for (let hTick = 16; hTick <= 40; hTick += 2) {
-    const min = (hTick % 24) * 60;
     const y = padT + ((hTick - 16) / 24) * plotH;
     ctx.beginPath();
     ctx.moveTo(padL, y);
@@ -1148,7 +1187,6 @@ function drawRhythmChart(dayEntries) {
     ctx.fillText(lbl, padL + colW * (i + 0.5), padT - 20);
   });
 
-  // 睡眠バーとMST横線（スクショ同等の水色＋白線）
   dayEntries.forEach(entry => {
     const x = padL + colW * entry.dayIndex + colW * 0.2;
     const bw = colW * 0.6;
