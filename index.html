@@ -55,13 +55,12 @@
       align-items: center;
       gap: 0.45rem;
     }
-    .header-badge {
-      background: var(--accent);
-      color: #5a3e00;
-      font-size: 0.68rem;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      font-weight: 800;
+    .masterball-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
     .tabs {
       display: flex;
@@ -322,7 +321,18 @@
 </head>
 <body>
   <header>
-    <h1>睡眠記録 <span class="header-badge">Sleep Tool</span></h1>
+    <h1>
+      睡眠記録
+      <svg class="masterball-icon" viewBox="0 0 64 64" aria-label="マスターボール">
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+        <path d="M3 32 A29 29 0 0 1 61 32 Z" fill="#7e22ce" />
+        <circle cx="17" cy="18" r="5" fill="#ec4899" />
+        <circle cx="47" cy="18" r="5" fill="#ec4899" />
+        <rect x="3" y="29" width="58" height="6" fill="#1e293b" />
+        <circle cx="32" cy="32" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+        <circle cx="32" cy="32" r="4.5" fill="#cbd5e1" />
+      </svg>
+    </h1>
   </header>
 
   <nav class="tabs">
@@ -372,8 +382,8 @@
         <h2>手動登録フォーム</h2>
         <div class="scan-grid" id="manualFormGrid">
           <label>日付<input type="date" id="m_date" /></label>
-          <label>就寝時刻<input type="time" id="m_start" /></label>
-          <label>起床時刻<input type="time" id="m_end" /></label>
+          <label>就寝時刻<input type="time" id="m_start" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
+          <label>起床時刻<input type="time" id="m_end" oninput="autoCalcManualTotal()" onchange="autoCalcManualTotal()" /></label>
           <label>合計(分)<input type="number" id="m_total" min="1" max="1440" placeholder="" /></label>
           <label>うとうと(%)<input type="number" id="m_u_pct" min="0" max="100" placeholder="" /></label>
           <label>すやすや(%)<input type="number" id="m_s_pct" min="0" max="100" placeholder="" /></label>
@@ -668,6 +678,14 @@ function pctToMinutes(total, uPct, sPct, gPct) {
 
 function timeToMin(t) { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; }
 function minToTime(min) { min = (min + 1440) % 1440; return `${Math.floor(min/60).toString().padStart(2,"0")}:${Math.floor(min%60).toString().padStart(2,"0")}`; }
+
+function autoCalcManualTotal() {
+  const s = timeToMin(document.getElementById("m_start").value);
+  const e = timeToMin(document.getElementById("m_end").value);
+  if (s == null || e == null) return;
+  const diff = (e - s + 1440) % 1440;
+  document.getElementById("m_total").value = diff > 0 ? diff : 1440;
+}
 
 function normalizeDeepSleepCap(item) {
   const copy = { ...item };
