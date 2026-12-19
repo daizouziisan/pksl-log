@@ -1236,9 +1236,45 @@ function onSimTotalMinChange() {
   evaluateSimSliders(totalMin);
 }
 function syncSliderMax(totalMin) {
-  ["u","s","g"].forEach(k => { const el = document.getElementById("sl_" + k); el.max = totalMin; if (+el.value > totalMin) el.value = totalMin; });
+  const keys = ["u","s","g"];
+  const vals = {};
+  keys.forEach(k => {
+    const el = document.getElementById("sl_" + k);
+    el.max = totalMin;
+    vals[k] = Math.min(totalMin, Math.max(0, +el.value || 0));
+  });
+  let excess = (vals.u + vals.s + vals.g) - totalMin;
+  if (excess > 0) {
+    ["g","s","u"].forEach(k => {
+      if (excess <= 0) return;
+      const dec = Math.min(vals[k], excess);
+      vals[k] -= dec;
+      excess -= dec;
+    });
+  }
+  keys.forEach(k => { document.getElementById("sl_" + k).value = vals[k]; });
 }
-function onSliderInput() { evaluateSimSliders(Math.max(1, Number(document.getElementById("simTotalMin").value) || 510)); }
+function onSliderInput(changedKey) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  const keys = ["u","s","g"];
+  const vals = {};
+  keys.forEach(k => { vals[k] = Math.min(totalMin, Math.max(0, +document.getElementById("sl_" + k).value || 0)); });
+  let excess = (vals.u + vals.s + vals.g) - totalMin;
+  if (excess > 0) {
+    const others = keys.filter(k => k !== changedKey).sort((a, b) => vals[b] - vals[a]);
+    for (const k of others) {
+      if (excess <= 0) break;
+      const dec = Math.min(vals[k], excess);
+      vals[k] -= dec;
+      excess -= dec;
+    }
+    if (excess > 0) {
+      vals[changedKey] = Math.max(0, vals[changedKey] - excess);
+    }
+    keys.forEach(k => { document.getElementById("sl_" + k).value = vals[k]; });
+  }
+  evaluateSimSliders(totalMin);
+}
 
 function renderSimThresholds(totalMin) {
   const types = [{ key: "u", name: "うとうと", cls: "bg-utouto" }, { key: "s", name: "すやすや", cls: "bg-suyasuya" }, { key: "g", name: "ぐっすり", cls: "bg-gussuri" }];
