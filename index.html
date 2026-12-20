@@ -89,16 +89,18 @@
     .table-grid input[type="time"] { width: 100%; padding: 0.25rem 0.3rem; font-size: 0.78rem; }
     .stars { display: flex; justify-content: center; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.85rem; font-weight: 700; font-size: 0.9rem; }
     .star-group { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
-    .slider-row { display: grid; grid-template-columns: 82px 1fr 122px; gap: 0.5rem; align-items: center; margin: 0.55rem 0; font-size: 0.84rem; font-weight: 600; }
+    .slider-row { display: grid; grid-template-columns: 82px 1fr 164px; gap: 0.5rem; align-items: center; margin: 0.55rem 0; font-size: 0.84rem; font-weight: 600; }
     .slider-ctrl { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
     .slider-ctrl input[type="range"] { flex: 1; min-width: 0; margin: 0; }
     .step-btn {
       width: 30px; height: 30px; flex-shrink: 0; border-radius: 999px; border: 1px solid #cfe2ff;
       background: #eef5ff; color: var(--primary-dark); font-size: 1rem; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0; user-select: none; touch-action: manipulation;
     }
     .step-btn:hover { background: #dceaff; }
     .step-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sim-val-box { display: inline-flex; align-items: center; gap: 0.25rem; justify-content: flex-end; white-space: nowrap; }
+    .sim-min-input { width: 64px; padding: 0.24rem 0.35rem; font-size: 0.8rem; text-align: right; }
     .sim-result { background: linear-gradient(135deg, #f0f7ff, #fff); border: 2px solid var(--primary); border-radius: 14px; padding: 0.9rem; text-align: center; margin-top: 0.85rem; }
     .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
     .api-key-actions { display: inline-flex; gap: 0.4rem; flex-wrap: nowrap; align-items: center; }
@@ -316,17 +318,45 @@ function timeToMin(t) {
 const minToTime = min => `${Math.floor(((min % 1440) + 1440) % 1440 / 60).toString().padStart(2,"0")}:${Math.floor(((min % 1440) + 1440) % 1440 % 60).toString().padStart(2,"0")}`;
 const sanitizeTime = t => timeToMin(t) !== null ? t : "";
 
+let holdTimer = null, holdInterval = null, suppressNextClick = false;
+function stopHold() {
+  clearTimeout(holdTimer);
+  clearInterval(holdInterval);
+  holdTimer = holdInterval = null;
+}
+function startStepHold(key, delta) {
+  stopHold();
+  suppressNextClick = false;
+  holdTimer = setTimeout(() => {
+    suppressNextClick = true;
+    holdInterval = setInterval(() => {
+      if (!stepSlider(key, delta, true)) stopHold();
+    }, 65);
+  }, 320);
+}
+window.addEventListener("pointerup", stopHold);
+window.addEventListener("pointercancel", stopHold);
+window.addEventListener("blur", stopHold);
+
 function buildSliderRows() {
   const defaults = { u: 100, s: 250, g: 160 };
   document.getElementById("sliderRows").innerHTML = TYPES.map(t => `
     <div class="slider-row">
       <span><span class="badge ${t.cls}">${t.name}</span></span>
       <div class="slider-ctrl">
-        <button type="button" class="step-btn" aria-label="${t.name}を1分減らす" onclick="stepSlider('${t.key}',-1)">−</button>
+        <button type="button" class="step-btn" aria-label="${t.name}を1分減らす"
+          onpointerdown="startStepHold('${t.key}',-1)"
+          onclick="if(suppressNextClick){suppressNextClick=false;return;}stepSlider('${t.key}',-1,true)">−</button>
         <input type="range" id="sl_${t.key}" min="0" max="510" value="${defaults[t.key]}" oninput="onSliderInput('${t.key}')" />
-        <button type="button" class="step-btn" aria-label="${t.name}を1分増やす" onclick="stepSlider('${t.key}',1)">+</button>
+        <button type="button" class="step-btn" aria-label="${t.name}を1分増やす"
+          onpointerdown="startStepHold('${t.key}',1)"
+          onclick="if(suppressNextClick){suppressNextClick=false;return;}stepSlider('${t.key}',1,true)">+</button>
       </div>
-      <span id="lbl_${t.key}">0分 (0.00%)</span>
+      <span class="sim-val-box">
+        <input type="number" class="sim-min-input" id="num_${t.key}" min="0" max="1440" value="${defaults[t.key]}"
+          oninput="onManualMinInput('${t.key}')" onchange="onManualMinInput('${t.key}')" />分
+        <span id="lbl_${t.key}">(0.00%)</span>
+      </span>
     </div>`).join("");
 }
 
@@ -716,13 +746,32 @@ function clampAndReduceExcess(vals, totalMin, priorityOrder) {
 function syncSliderMax(totalMin) {
   const vals = Object.fromEntries(TYPES.map(t => { const el = document.getElementById("sl_" + t.key); el.max = totalMin; return [t.key, Math.min(totalMin, Math.max(0, +el.value || 0))]; }));
   clampAndReduceExcess(vals, totalMin, ["g","s","u"]);
-  TYPES.forEach(t => document.getElementById("sl_" + t.key).value = vals[t.key]);
+  TYPES.forEach(t => { document.getElementById("sl_" + t.key).value = vals[t.key]; document.getElementById("num_" + t.key).value = vals[t.key]; });
 }
 
-function stepSlider(key, delta) {
+function stepSlider(key, delta, strictTotalCap = false) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
   const el = document.getElementById("sl_" + key);
-  el.value = Math.min(Math.max(1, Number(document.getElementById("simTotalMin").value) || 510), Math.max(0, (+el.value || 0) + delta));
+  const cur = Math.max(0, +el.value || 0);
+  const next = Math.min(totalMin, Math.max(0, cur + delta));
+  if (next === cur) return false;
+  if (strictTotalCap && delta > 0) {
+    const sum = TYPES.reduce((acc, t) => acc + Math.max(0, +document.getElementById("sl_" + t.key).value || 0), 0);
+    if (sum + (next - cur) > totalMin) return false;
+  }
+  el.value = next;
+  document.getElementById("num_" + key).value = next;
   onSliderInput(key);
+  return true;
+}
+
+function onManualMinInput(changedKey) {
+  const totalMin = Math.max(1, Number(document.getElementById("simTotalMin").value) || 510);
+  const vals = Object.fromEntries(TYPES.map(t => [t.key, Math.max(0, Math.round(+document.getElementById("num_" + t.key).value || 0))]));
+  const rem = clampAndReduceExcess(vals, totalMin, TYPES.map(t => t.key).filter(k => k !== changedKey).sort((a, b) => vals[b] - vals[a]));
+  if (rem > 0) vals[changedKey] = Math.max(0, vals[changedKey] - rem);
+  TYPES.forEach(t => { document.getElementById("sl_" + t.key).value = vals[t.key]; document.getElementById("num_" + t.key).value = vals[t.key]; });
+  evaluateSimSliders(totalMin);
 }
 
 function onSliderInput(changedKey) {
@@ -730,14 +779,17 @@ function onSliderInput(changedKey) {
   const vals = Object.fromEntries(TYPES.map(t => [t.key, Math.min(totalMin, Math.max(0, +document.getElementById("sl_" + t.key).value || 0))]));
   const rem = clampAndReduceExcess(vals, totalMin, TYPES.map(t => t.key).filter(k => k !== changedKey).sort((a, b) => vals[b] - vals[a]));
   if (rem > 0) vals[changedKey] = Math.max(0, vals[changedKey] - rem);
-  TYPES.forEach(t => document.getElementById("sl_" + t.key).value = vals[t.key]);
+  TYPES.forEach(t => { document.getElementById("sl_" + t.key).value = vals[t.key]; document.getElementById("num_" + t.key).value = vals[t.key]; });
   evaluateSimSliders(totalMin);
 }
 
 function evaluateSimSliders(totalMin) {
   const v = Object.fromEntries(TYPES.map(t => [t.key, +document.getElementById("sl_" + t.key).value]));
   const sum = v.u + v.s + v.g, base = sum > 0 ? sum : totalMin;
-  TYPES.forEach(t => document.getElementById("lbl_" + t.key).textContent = `${v[t.key]}分 (${ratio(v[t.key], base).toFixed(2)}%)`);
+  TYPES.forEach(t => {
+    document.getElementById("num_" + t.key).value = v[t.key];
+    document.getElementById("lbl_" + t.key).textContent = `(${ratio(v[t.key], base).toFixed(2)}%)`;
+  });
   document.getElementById("simSumNote").textContent = `合計: ${sum} / ${totalMin}分`;
   const candidates = TYPES.filter(t => { const b = getBorderRatio(t.key); return v[t.key] > 0 && (b === null || b === 0 || ratio(v[t.key], base) + 1e-9 >= b); }).map(t => t.name);
   const verdict = !candidates.length ? "とくちょうなし" : candidates.length === 1 ? `${candidates[0]}（確定）` : `${candidates.join(" / ")} から均等ランダム抽選`;
