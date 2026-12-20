@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>睡眠記録</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./favicon.png" />
@@ -19,7 +19,9 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-      background: var(--bg-grad); color: var(--text); padding-bottom: 3rem; min-height: 100vh;
+      background: var(--bg-grad); color: var(--text);
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); min-height: 100vh;
+      overflow-x: hidden;
     }
     header {
       background: #fff; border-bottom: 2px solid var(--border); padding: 0.9rem 1rem;
@@ -30,16 +32,10 @@
       display: inline-flex; align-items: center; gap: 0.45rem;
     }
     .masterball-icon { width: 24px; height: 24px; flex-shrink: 0; }
-    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin: 1rem auto 0.9rem; max-width: 960px; padding: 0 0.75rem; }
-    .tab-btn {
-      background: #fff; color: var(--muted); border: 1px solid var(--border); padding: 0.5rem 0.95rem;
-      border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.15s;
-    }
-    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 8px rgba(45, 140, 255, 0.28); }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 0.75rem; }
+    .container { max-width: 960px; margin: 0.9rem auto 0; padding: 0 0.75rem; touch-action: pan-y; }
     .panel { display: none; }
-    .panel.active { display: block; }
+    .panel.active { display: block; animation: panelFade 0.18s ease-out; }
+    @keyframes panelFade { from { opacity: 0.45; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .card { background: var(--card); border-radius: 16px; padding: 1.1rem; margin-bottom: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
     .card h2, .card h3 { margin: 0 0 0.8rem; color: #1e3a5f; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
     .card h2::before { content: ""; width: 5px; height: 1.05em; background: var(--primary); border-radius: 4px; }
@@ -103,6 +99,7 @@
     .sim-min-input { width: 64px; padding: 0.24rem 0.35rem; font-size: 0.8rem; text-align: right; }
     .sim-result { background: linear-gradient(135deg, #f0f7ff, #fff); border: 2px solid var(--primary); border-radius: 14px; padding: 0.9rem; text-align: center; margin-top: 0.85rem; }
     .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .border-list { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
     .api-key-actions { display: inline-flex; gap: 0.4rem; flex-wrap: nowrap; align-items: center; }
     .note { font-size: 0.76rem; color: var(--muted); }
     canvas#rhythmChart {
@@ -110,6 +107,92 @@
       background: #2b7de9; border: 2px solid #1e63c4; border-radius: 14px;
     }
     .api-bar { background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; }
+
+    /* リキッドグラス仕様・画面下部ナビゲーション */
+    .liquid-dock-wrap {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 0.85rem;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .liquid-dock-wrap.is-hidden {
+      transform: translateY(calc(100% + 2.2rem));
+      opacity: 0;
+    }
+    .liquid-dock {
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.22rem;
+      width: 100%;
+      max-width: 540px;
+      padding: 0.34rem;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(232, 244, 255, 0.56) 52%, rgba(255, 255, 255, 0.68) 100%);
+      backdrop-filter: blur(22px) saturate(185%) contrast(106%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%) contrast(106%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 14px 34px rgba(15, 42, 92, 0.16),
+        0 2px 8px rgba(45, 140, 255, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(148, 185, 235, 0.38);
+      touch-action: pan-y;
+    }
+    .liquid-dock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(130% 80% at 22% 0%, rgba(255, 255, 255, 0.75), transparent 58%);
+      pointer-events: none;
+    }
+    .dock-thumb {
+      position: absolute;
+      top: 0.34rem;
+      bottom: 0.34rem;
+      left: 0.34rem;
+      width: calc((100% - 0.68rem - 0.66rem) / 4);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 240, 255, 0.86) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 6px 16px rgba(25, 113, 216, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      border-radius: 22px;
+      padding: 0.42rem 0.2rem;
+      color: #475569;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      min-width: 0;
+      transition: color 0.16s, transform 0.12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dock-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .dock-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .dock-btn.active { color: var(--primary-dark); }
+    .dock-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
@@ -126,14 +209,7 @@
     </h1>
   </header>
 
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="scan">スクショ・29件管理</button>
-    <button class="tab-btn" data-tab="rank">上位10位ランキング</button>
-    <button class="tab-btn" data-tab="sim">スコア＆判定シミュレーター</button>
-    <button class="tab-btn" data-tab="week">週間MST・スケジュール</button>
-  </nav>
-
-  <div class="container">
+  <div class="container" id="swipeContainer">
     <section id="tab-scan" class="panel active">
       <div class="card">
         <h2>スクショスキャン（Gemini API）</h2>
@@ -228,8 +304,8 @@
     <section id="tab-rank" class="panel">
       <div class="card">
         <h2>3タイプ独立・上位10位ランキング</h2>
-        <p class="note" style="margin-top:0;">過去最大29件を参照し、0分は候補外とします。割合は小数点第2位まで算出し、10位と同率の値も候補に入ります。</p>
-        <div id="borderSummary" class="row-actions" style="margin-bottom:0.85rem;"></div>
+        <p class="note" style="margin-top:0;">過去最大29件を参照し、0分は候補外とします。<br />割合は小数点第2位まで算出し、10位と同率の値も候補に入ります。</p>
+        <div id="borderSummary" class="border-list" style="margin-bottom:0.85rem;"></div>
         <div class="rank-grid" id="rankGrid"></div>
       </div>
     </section>
@@ -278,6 +354,46 @@
     </section>
   </div>
 
+  <nav class="liquid-dock-wrap" id="liquidDockWrap" aria-label="画面下部メニュー">
+    <div class="liquid-dock" id="liquidDock">
+      <div class="dock-thumb" id="dockThumb" aria-hidden="true"></div>
+      <button type="button" class="dock-btn active" data-tab="scan">
+        <svg viewBox="0 0 28 24" fill="none" aria-hidden="true">
+          <text x="1" y="19" fill="currentColor" font-size="14" font-weight="900" font-family="sans-serif">Z</text>
+          <text x="11" y="15" fill="#38bdf8" font-size="10.5" font-weight="900" font-family="sans-serif">z</text>
+          <text x="18.5" y="11.5" fill="#2c4a9e" font-size="8.5" font-weight="900" font-family="sans-serif">z</text>
+        </svg>
+        <span>29件管理</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="rank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 18h18l1.5-10-5.5 4.5L12 5 7 12.5 1.5 8 3 18Z" fill="rgba(245,158,11,0.22)" />
+          <path d="M3 20.5h18" />
+        </svg>
+        <span>ランキング</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="sim">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <rect x="5" y="12.5" width="3.5" height="6" rx="1" fill="#f59e0b" />
+          <rect x="10.25" y="7.5" width="3.5" height="11" rx="1" fill="#38bdf8" />
+          <rect x="15.5" y="10.5" width="3.5" height="8" rx="1" fill="#2c4a9e" />
+        </svg>
+        <span>判定シミュ</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="week">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4.5" width="18" height="16" rx="3" fill="rgba(56,189,248,0.16)" />
+          <path d="M8 2.5v4M16 2.5v4M3 9.5h18" />
+          <circle cx="8.5" cy="14" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="14" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="15.5" cy="14" r="1.2" fill="#2c4a9e" stroke="none" />
+        </svg>
+        <span>週間MST</span>
+      </button>
+    </div>
+  </nav>
+
 <script>
 const STORAGE_KEY = "sleep_records_29_v1";
 const WEEK_KEY = "sleep_week_schedule_v2";
@@ -285,6 +401,7 @@ const API_KEY_SESSION = "gemini_api_key_session_v1";
 const MAX_RECORDS = 29;
 const weekdays = ["mon","tue","wed","thu","fri","sat","sun"];
 const dayLabels = ["月","火","水","木","金","土","日"];
+const TAB_ORDER = ["scan","rank","sim","week"];
 const TYPES = [
   { key: "u", name: "うとうと", cls: "bg-utouto" },
   { key: "s", name: "すやすや", cls: "bg-suyasuya" },
@@ -295,7 +412,8 @@ const MODEL_PRIORITY = ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-f
 
 const appState = {
   records: [], scanQueue: [], seenFiles: new Set(), manualAutoTotal: 0,
-  apiKeyMemory: "", availableModels: MODEL_PRIORITY.slice(0, 2), lastCheckedKey: "", detectingModels: false
+  apiKeyMemory: "", availableModels: MODEL_PRIORITY.slice(0, 2), lastCheckedKey: "", detectingModels: false,
+  activeTab: "scan"
 };
 
 const storageGet = (s, k) => { try { return s.getItem(k); } catch { return null; } };
@@ -319,20 +437,10 @@ const minToTime = min => `${Math.floor(((min % 1440) + 1440) % 1440 / 60).toStri
 const sanitizeTime = t => timeToMin(t) !== null ? t : "";
 
 let holdTimer = null, holdInterval = null, suppressNextClick = false;
-function stopHold() {
-  clearTimeout(holdTimer);
-  clearInterval(holdInterval);
-  holdTimer = holdInterval = null;
-}
+function stopHold() { clearTimeout(holdTimer); clearInterval(holdInterval); holdTimer = holdInterval = null; }
 function startStepHold(key, delta) {
-  stopHold();
-  suppressNextClick = false;
-  holdTimer = setTimeout(() => {
-    suppressNextClick = true;
-    holdInterval = setInterval(() => {
-      if (!stepSlider(key, delta, true)) stopHold();
-    }, 65);
-  }, 320);
+  stopHold(); suppressNextClick = false;
+  holdTimer = setTimeout(() => { suppressNextClick = true; holdInterval = setInterval(() => { if (!stepSlider(key, delta, true)) stopHold(); }, 65); }, 320);
 }
 window.addEventListener("pointerup", stopHold);
 window.addEventListener("pointercancel", stopHold);
@@ -373,12 +481,94 @@ function init() {
   buildSliderRows();
   buildWeekUI();
   syncWeekFromLatestRecords(true);
-  setupTabs();
+  setupDockAndSwipe();
+  setupScrollHideDock();
   setupDropzone();
   renderAll();
   updateSimulator();
   evaluateAll();
+  updateDockThumb();
   if (sessKey) detectAvailableModels(true);
+}
+
+function switchTab(tabName) {
+  if (!TAB_ORDER.includes(tabName)) return;
+  appState.activeTab = tabName;
+  document.querySelectorAll(".dock-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+  document.querySelectorAll(".panel").forEach(panel => panel.classList.toggle("active", panel.id === "tab-" + tabName));
+  updateDockThumb();
+  document.getElementById("liquidDockWrap").classList.remove("is-hidden");
+  if (tabName === "week") { syncWeekFromLatestRecords(true); evaluateAll(); }
+}
+
+function updateDockThumb() {
+  const dock = document.getElementById("liquidDock"), thumb = document.getElementById("dockThumb");
+  const activeBtn = dock.querySelector(`.dock-btn[data-tab="${appState.activeTab}"]`);
+  if (!dock || !thumb || !activeBtn) return;
+  const dockRect = dock.getBoundingClientRect(), btnRect = activeBtn.getBoundingClientRect();
+  thumb.style.width = `${btnRect.width}px`;
+  thumb.style.transform = `translateX(${btnRect.left - dockRect.left - 5.44}px)`;
+}
+
+function setupDockAndSwipe() {
+  document.querySelectorAll(".dock-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+  const swipeEl = document.getElementById("swipeContainer");
+  let startX = 0, startY = 0, tracking = false;
+  const ignoreSwipeSelector = "input, select, textarea, button, table, canvas, .scroll-x";
+
+  swipeEl.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || e.target.closest(ignoreSwipeSelector)) { tracking = false; return; }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  swipeEl.addEventListener("touchend", e => {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+    const idx = TAB_ORDER.indexOf(appState.activeTab);
+    if (dx < 0 && idx < TAB_ORDER.length - 1) switchTab(TAB_ORDER[idx + 1]);
+    if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]);
+  }, { passive: true });
+
+  const dock = document.getElementById("liquidDock");
+  let dockStartX = 0, dockTracking = false;
+  dock.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    dockStartX = e.touches[0].clientX;
+    dockTracking = true;
+  }, { passive: true });
+  dock.addEventListener("touchend", e => {
+    if (!dockTracking || !e.changedTouches.length) return;
+    dockTracking = false;
+    const dx = e.changedTouches[0].clientX - dockStartX;
+    if (Math.abs(dx) < 42) return;
+    const idx = TAB_ORDER.indexOf(appState.activeTab);
+    if (dx < 0 && idx < TAB_ORDER.length - 1) switchTab(TAB_ORDER[idx + 1]);
+    if (dx > 0 && idx > 0) switchTab(TAB_ORDER[idx - 1]);
+  }, { passive: true });
+}
+
+function setupScrollHideDock() {
+  const dockWrap = document.getElementById("liquidDockWrap");
+  let lastY = window.scrollY || 0, ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY || 0;
+      const delta = y - lastY;
+      if (y <= 24) dockWrap.classList.remove("is-hidden");
+      else if (delta > 8) dockWrap.classList.add("is-hidden");
+      else if (delta < -8) dockWrap.classList.remove("is-hidden");
+      lastY = y;
+      ticking = false;
+    });
+  }, { passive: true });
 }
 
 const getActiveApiKey = () => document.getElementById("apiKeyInput").value.trim() || appState.apiKeyMemory;
@@ -414,11 +604,9 @@ function setModelSelectOptions(models, selectedId) {
 }
 
 async function detectAvailableModels(force = false) {
-  const apiKey = getActiveApiKey();
-  const statusEl = document.getElementById("modelDetectStatus");
+  const apiKey = getActiveApiKey(), statusEl = document.getElementById("modelDetectStatus");
   if (!apiKey) { statusEl.textContent = "APIキー入力後に利用可能なAIを自動判定します。"; return; }
   if (appState.detectingModels || (!force && appState.lastCheckedKey === apiKey)) return;
-
   appState.detectingModels = true;
   statusEl.textContent = "APIキーから利用可能なAIを判定中...";
   try {
@@ -431,8 +619,7 @@ async function detectAvailableModels(force = false) {
       .filter(id => /^gemini-/i.test(id) && !/embedding|imagen|veo|aqa|tts/i.test(id))
       .sort((a, b) => rankModelId(a) - rankModelId(b) || a.localeCompare(b));
     if (!models.length) throw new Error("利用可能なGeminiモデルが見つかりません");
-    appState.availableModels = models;
-    appState.lastCheckedKey = apiKey;
+    appState.availableModels = models; appState.lastCheckedKey = apiKey;
     setModelSelectOptions(models, models[0]);
     statusEl.textContent = `自動選択: ${models[0]}（利用可能 ${models.length} 件）`;
   } catch (e) {
@@ -440,15 +627,6 @@ async function detectAvailableModels(force = false) {
     setModelSelectOptions(appState.availableModels, "gemini-2.5-flash");
     statusEl.textContent = `自動判定に失敗したため既定モデルを使用します（${e.message}）`;
   } finally { appState.detectingModels = false; }
-}
-
-function setupTabs() {
-  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn,.panel").forEach(el => el.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    if (btn.dataset.tab === "week") { syncWeekFromLatestRecords(true); evaluateAll(); }
-  }));
 }
 
 function setupDropzone() {
@@ -467,9 +645,7 @@ function resizeImageToBase64(file, cropMode = "crop", maxSide = 960) {
       const img = new Image();
       img.onerror = () => reject(new Error("画像デコード失敗"));
       img.onload = () => {
-        const { width: w, height: h } = img;
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const { width: w, height: h } = img, canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
         if (cropMode === "full") {
           const s = Math.min(1, maxSide / Math.max(w, h));
           canvas.width = Math.max(1, Math.round(w * s)); canvas.height = Math.max(1, Math.round(h * s));
@@ -759,8 +935,7 @@ function stepSlider(key, delta, strictTotalCap = false) {
     const sum = TYPES.reduce((acc, t) => acc + Math.max(0, +document.getElementById("sl_" + t.key).value || 0), 0);
     if (sum + (next - cur) > totalMin) return false;
   }
-  el.value = next;
-  document.getElementById("num_" + key).value = next;
+  el.value = next; document.getElementById("num_" + key).value = next;
   onSliderInput(key);
   return true;
 }
@@ -928,7 +1103,7 @@ function evaluateAll() {
   } else { document.getElementById("weeklyStats").innerText = ""; document.getElementById("starRatings").innerHTML = ""; }
 }
 
-window.addEventListener("resize", evaluateAll);
+window.addEventListener("resize", () => { evaluateAll(); updateDockThumb(); });
 init();
 </script>
 </body>
