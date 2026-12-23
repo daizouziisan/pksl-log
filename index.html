@@ -213,14 +213,15 @@
     <section id="tab-scan" class="panel active">
       <div class="card">
         <h2>スクショスキャン（Gemini API）</h2>
-        <div class="api-bar row-actions">
+        <form class="api-bar row-actions" autocomplete="on" onsubmit="event.preventDefault(); saveApiKey();">
+          <input type="text" name="username" autocomplete="username" value="gemini-api-key" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;opacity:0;pointer-events:none;" />
           <label style="font-size:0.8rem;font-weight:700;">APIキー（タブ内保持）:
-            <input type="password" id="apiKeyInput" placeholder="AIza..." style="width:190px;" autocomplete="off" onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
+            <input type="password" id="apiKeyInput" name="password" placeholder="AIza..." style="width:190px;" autocomplete="current-password" onblur="detectAvailableModels()" onchange="detectAvailableModels()" />
           </label>
           <div class="api-key-actions">
-            <button class="btn btn-sm" onclick="saveApiKey()">保存</button>
-            <button class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
-            <button class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
+            <button type="button" class="btn btn-sm" onclick="saveApiKey()">保存</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearApiKey()">クリア</button>
+            <button type="button" class="btn btn-sm" onclick="detectAvailableModels(true)">AI再判定</button>
           </div>
           <label style="font-size:0.8rem;font-weight:700;">モデル:
             <select id="modelSelect">
@@ -235,7 +236,7 @@
             </select>
           </label>
           <div id="modelDetectStatus" class="note" style="width:100%;">APIキー入力後に利用可能なAIを自動判定します。</div>
-        </div>
+        </form>
 
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
           <div>ここにスクリーンショットを複数枚ドロップ、<br />またはタップして選択</div>
@@ -363,7 +364,7 @@
           <text x="11" y="15" fill="#38bdf8" font-size="10.5" font-weight="900" font-family="sans-serif">z</text>
           <text x="18.5" y="11.5" fill="#2c4a9e" font-size="8.5" font-weight="900" font-family="sans-serif">z</text>
         </svg>
-        <span>データ登録</span>
+        <span>29件管理</span>
       </button>
       <button type="button" class="dock-btn" data-tab="rank">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
