@@ -726,6 +726,11 @@ function normalizeDeepSleepCap(item) {
     if (sm != null) copy.end = minToTime(sm + 360);
     Object.assign(copy, { total: 360, uMin: 0, sMin: 0, gMin: 360 });
   }
+  const sm = timeToMin(copy.start), em = timeToMin(copy.end);
+  if (sm != null && copy.total > 0) {
+    const diff = em != null ? (em - sm + 1440) % 1440 : -1;
+    if (diff !== copy.total) copy.end = minToTime(sm + copy.total);
+  }
   return copy;
 }
 
